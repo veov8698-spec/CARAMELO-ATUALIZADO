@@ -730,13 +730,24 @@ class SoundManager {
     return next;
   }
 
-  public setActiveMap(mapId: 'favela' | 'praia' | 'inferno') {
+  private isBrasilRegionalMap = false;
+
+  public setActiveMap(mapId: string) {
     const prev = this.activeMapId;
-    this.activeMapId = mapId;
-    if (mapId !== 'inferno') {
-      this.nonExtremeMapId = mapId;
+    const prevRegional = this.isBrasilRegionalMap;
+    const resolved: 'favela' | 'praia' | 'inferno' =
+      mapId === 'praia' || mapId === 'inferno' ? mapId : 'favela';
+    this.isBrasilRegionalMap = mapId !== 'favela' && mapId !== 'praia' && mapId !== 'inferno';
+    this.activeMapId = resolved;
+    if (resolved !== 'inferno') {
+      this.nonExtremeMapId = resolved;
     }
-    if (prev !== mapId && this.isGameplayMusicActive && this.isInActiveGameplay) {
+    if (this.isBrasilRegionalMap && this.favelaTrafficAudio && !this.favelaTrafficAudio.paused) {
+      try {
+        this.favelaTrafficAudio.pause();
+      } catch {}
+    }
+    if ((prev !== resolved || prevRegional !== this.isBrasilRegionalMap) && this.isGameplayMusicActive && this.isInActiveGameplay) {
       this.startMusic(false);
     }
   }
@@ -917,8 +928,10 @@ class SoundManager {
     this.playGameplayElementSafely(nextAudio, this.baseGameplayVolume, crossfade ? 1.1 : 0.8);
   }
 
-  public isMapGameplayTrackPlaying(mapId: 'favela' | 'praia' | 'inferno'): boolean {
-    if (!this.isGameplayMusicActive || this.activeMapId !== mapId) return false;
+  public isMapGameplayTrackPlaying(mapId: string): boolean {
+    const resolved: 'favela' | 'praia' | 'inferno' =
+      mapId === 'praia' || mapId === 'inferno' ? mapId : 'favela';
+    if (!this.isGameplayMusicActive || this.activeMapId !== resolved) return false;
     const audio = this.getActiveGameplayAudio();
     return Boolean(audio && !audio.paused);
   }
@@ -983,7 +996,7 @@ class SoundManager {
   // 🚗 SOM DE TRÁFEGO AMBIENTE DE FUNDO DO PRIMEIRO MAPA (VILA & QUEBRADA TROPICAL)
   private startFavelaTrafficAmbience() {
     this.ensureBeachSoundsLoaded();
-    if (!this.enabled || !this.isInActiveGameplay || !this.isGameplayMusicActive || this.activeMapId !== 'favela') return;
+    if (!this.enabled || !this.isInActiveGameplay || !this.isGameplayMusicActive || this.activeMapId !== 'favela' || this.isBrasilRegionalMap) return;
     if (!this.favelaTrafficAudio) return;
     if (this.favelaTrafficFadeInterval) {
       clearInterval(this.favelaTrafficFadeInterval);

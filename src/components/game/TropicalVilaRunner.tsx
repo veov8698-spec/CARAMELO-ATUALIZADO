@@ -79,6 +79,7 @@ import type { CashDenomination } from '../../game/builders';
 import type { SkyPreset } from '../../game/textures';
 import type { Skin } from '../../types';
 import { storage, isInfiniteMoneyUser, isAdmModeUser } from '../../services/storageService';
+import { MENU_ORDER, getBrasilMap, isBrasilMapId, isBrasilMapUnlocked } from '../../game/brasil/maps';
 import { sound } from '../../services/soundEffects';
 import {
   detectDevicePerformanceProfile,
@@ -901,17 +902,17 @@ export const TropicalVilaRunner: React.FC<TropicalVilaRunnerProps> = ({
   const [selectedMapId, setSelectedMapId] = useState<MapId>(() => {
     try {
       const saved = localStorage.getItem('caramelo_selected_map_id') as MapId;
-      if (saved === 'favela' || saved === 'praia') return saved;
+      if (saved === 'favela' || saved === 'praia' || isBrasilMapId(saved)) return saved;
     } catch {}
-    return 'favela';
+    return 'amazonia';
   });
-  // Memoriza o mapa normal do jogador (favela ou praia) para restaurar perfeitamente ao desmarcar o Modo Extremo!
+  // Memoriza o mapa normal do jogador para restaurar perfeitamente ao desmarcar o Modo Extremo!
   const lastNormalMapIdRef = useRef<MapId>(
-    selectedMapId === 'praia' ? 'praia' : 'favela'
+    selectedMapId === 'inferno' ? 'amazonia' : selectedMapId
   );
 
   useEffect(() => {
-    if (selectedMapId === 'favela' || selectedMapId === 'praia') {
+    if (selectedMapId !== 'inferno') {
       lastNormalMapIdRef.current = selectedMapId;
     }
   }, [selectedMapId]);
@@ -1307,7 +1308,7 @@ export const TropicalVilaRunner: React.FC<TropicalVilaRunnerProps> = ({
       : difficulty === 'infinite'
       ? selectedMapId
       : selectedMapId === 'inferno'
-      ? (lastNormalMapIdRef.current || 'favela')
+      ? (lastNormalMapIdRef.current || 'amazonia')
       : selectedMapId;
   const active3DMapIdRef = useRef<MapId>(active3DMapId);
   active3DMapIdRef.current = active3DMapId;
@@ -1824,22 +1825,11 @@ export const TropicalVilaRunner: React.FC<TropicalVilaRunnerProps> = ({
     return unsub;
   }, []);
 
-  // Ao entrar no jogo sem conta registrada, carrega o lobby e solicita registro/login antes de correr
+  // Não bloqueia mais o lobby com cadastro obrigatório: jogador pode correr direto sem cadastrar ou entrar como Convidado
   useEffect(() => {
     if (promptedInitialAuthRef.current) return;
     promptedInitialAuthRef.current = true;
-    if (startInSettings) return;
-    const cu = storage.getCurrentUser();
-    if (!cu || cu.isGuest) {
-      const timer = window.setTimeout(() => {
-        const latest = storage.getCurrentUser();
-        if (!latest || latest.isGuest) {
-          setAuthRequireAccount(true);
-          setIsSettingsAuthOpen(true);
-        }
-      }, 350);
-      return () => window.clearTimeout(timer);
-    }
+    void startInSettings;
   }, [startInSettings]);
 
   // Monitora fullscreen
@@ -2558,12 +2548,14 @@ export const TropicalVilaRunner: React.FC<TropicalVilaRunnerProps> = ({
 
   const requireRegisteredToPlay = useCallback((): boolean => {
     const cu = storage.getCurrentUser();
-    if (cu && !cu.isGuest) return true;
-    pendingStartAfterAuthRef.current = true;
-    setAuthRequireAccount(true);
-    setIsSettingsAuthOpen(true);
-    showQuickToast(`🔒 ${tr('Registre-se ou entre na sua conta para jogar!')}`);
-    return false;
+    if (cu) return true;
+    // Permite jogar direto sem cadastrar: cria automaticamente uma sessão local de Convidado
+    const guest = storage.loginAsGuest();
+    setCurrentUser(guest);
+    setSelectedProfilePhoto(storage.getResolvedProfilePhoto(guest));
+    setUserCoins(guest.ossoCoins ?? 0);
+    showQuickToast(`🐕 ${tr('Jogando sem cadastro como Convidado')} (@${guest.nickname})!`);
+    return true;
   }, [showQuickToast, tr]);
 
   const startGame = useCallback(
@@ -3980,7 +3972,7 @@ export const TropicalVilaRunner: React.FC<TropicalVilaRunnerProps> = ({
                 onClick={() => {
                   sound.playClick();
                   if (!currentUser || currentUser.isGuest) {
-                    setAuthRequireAccount(true);
+                    setAuthRequireAccount(false);
                     setIsSettingsAuthOpen(true);
                   } else {
                     setIsPhotoSelectorOpen(true);
@@ -3991,7 +3983,7 @@ export const TropicalVilaRunner: React.FC<TropicalVilaRunnerProps> = ({
                     ? 'bg-[#2a0404] border-[#ef4444]'
                     : 'bg-[#1a0d06] border-[#d97706]'
                 }`}
-                title={currentUser && !currentUser.isGuest ? tr('Clique para trocar sua Foto de Perfil') : tr('Entrar ou Registrar Conta')}
+                title={currentUser && !currentUser.isGuest ? tr('Clique para trocar sua Foto de Perfil') : tr('Entrar como Convidado ou Criar Conta')}
               >
                 <SteelCornerBrackets size="sm" />
                 <div
@@ -4032,7 +4024,11 @@ export const TropicalVilaRunner: React.FC<TropicalVilaRunnerProps> = ({
                     </div>
                     <span
                       className={`absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full border-2 border-[#120804] shadow ${
-                        currentUser && !currentUser.isGuest ? 'bg-emerald-400' : 'bg-stone-500'
+                        currentUser && !currentUser.isGuest
+                          ? 'bg-emerald-400'
+                          : currentUser?.isGuest
+                          ? 'bg-amber-400'
+                          : 'bg-stone-500'
                       }`}
                     />
                   </div>
@@ -4046,8 +4042,13 @@ export const TropicalVilaRunner: React.FC<TropicalVilaRunnerProps> = ({
                           textShadow: '0 1.5px 0 #1f0901',
                         }}
                       >
-                        {currentUser?.nickname || tr('CONTA DESCONECTADA')}
+                        {currentUser?.nickname || tr('JOGAR SEM CADASTRO')}
                       </span>
+                      {currentUser?.isGuest && (
+                        <span className="px-1.5 py-0.5 bg-amber-500/90 border border-[#1f0901] text-[#1f0901] rounded text-[8px] font-black uppercase tracking-wider leading-none shadow-sm">
+                          {tr('CONVIDADO')}
+                        </span>
+                      )}
                       {isAdmUser && (
                         <span className="px-1.5 py-0.5 bg-amber-400 border border-[#1f0901] text-[#1f0901] rounded text-[8px] font-black uppercase tracking-wider leading-none shadow-sm">
                           ADM
@@ -4058,11 +4059,35 @@ export const TropicalVilaRunner: React.FC<TropicalVilaRunnerProps> = ({
                       <svg viewBox="0 0 20 20" className="w-3 h-3 flex-shrink-0">
                         <path d="M13.5 3.5 L16.5 6.5 L6.5 16.5 L3 17 L3.5 13.5 Z" fill="#facc15" stroke="#140702" strokeWidth="2" strokeLinejoin="round" />
                       </svg>
-                      <span>{currentUser && !currentUser.isGuest ? tr('TROCAR FOTO') : tr('ENTRAR / REGISTRAR')}</span>
+                      <span>
+                        {currentUser && !currentUser.isGuest
+                          ? tr('TROCAR FOTO')
+                          : currentUser?.isGuest
+                          ? tr('CONTA / REGISTRAR')
+                          : tr('ENTRAR / CONVIDADO')}
+                      </span>
                     </span>
                   </div>
                 </div>
               </button>
+
+              {!currentUser && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    sound.playBark();
+                    const guest = storage.loginAsGuest();
+                    setCurrentUser(guest);
+                    setSelectedProfilePhoto(storage.getResolvedProfilePhoto(guest));
+                    setUserCoins(guest.ossoCoins ?? 0);
+                    showQuickToast(`🐕 ${tr('Entrou como Convidado')}: @${guest.nickname}!`);
+                  }}
+                  className="px-3 py-1 rounded-xl bg-gradient-to-b from-amber-300 to-amber-500 hover:brightness-110 active:scale-95 border-2 border-[#1f0901] text-[#1f0901] text-[10px] sm:text-[11px] font-fun font-black uppercase tracking-wide shadow-[0_4px_12px_rgba(0,0,0,0.75)] flex items-center gap-1.5 cursor-pointer transition-transform"
+                >
+                  <span>🐕</span>
+                  <span>{tr('ENTRAR CONVIDADO')}</span>
+                </button>
+              )}
 
               {/* 2. CARTÃO OSSO COIN FIEL À IMAGEM (MOEDA COM OSSO À ESQUERDA + OSSO COIN + VALOR + BOTÃO VERDE +) */}
               <div
@@ -4269,29 +4294,35 @@ export const TropicalVilaRunner: React.FC<TropicalVilaRunnerProps> = ({
               className="group inline-flex items-center gap-2.5 px-2.5 py-1.5 rounded-2xl bg-black/65 hover:bg-black/80 border-2 border-[#fbbf24]/55 hover:border-[#fde047] shadow-[0_6px_16px_rgba(0,0,0,0.65)] transition-all cursor-pointer max-w-[92vw]"
             >
               <div className="w-14 h-8 rounded-lg overflow-hidden border border-amber-300/60 bg-[#1a0f08] shrink-0">
-                {map3DCaptures[active3DMapId] ? (
-                  <img
-                    src={map3DCaptures[active3DMapId]}
-                    alt={tr('Mapa da gameplay')}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                    draggable={false}
-                  />
-                ) : (
-                  <div className="w-full h-full bg-amber-950/60 flex items-center justify-center text-[10px]">
-                    🗺️
-                  </div>
-                )}
+                {(() => {
+                  const brCfg = getBrasilMap(active3DMapId);
+                  const quickCover = brCfg ? brCfg.cover : map3DCaptures[active3DMapId];
+                  return quickCover ? (
+                    <img
+                      src={quickCover}
+                      alt={tr('Mapa da gameplay')}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      draggable={false}
+                    />
+                  ) : (
+                    <div className="w-full h-full bg-amber-950/60 flex items-center justify-center text-[10px]">
+                      🗺️
+                    </div>
+                  );
+                })()}
               </div>
               <div className="flex flex-col items-start text-left leading-tight pr-1">
                 <span className="text-[8.5px] font-black uppercase tracking-widest text-amber-300/85">
                   {tr('MAPA DA GAMEPLAY')}
                 </span>
                 <span className="text-[11px] sm:text-xs font-black uppercase text-white">
-                  {active3DMapId === 'inferno'
-                    ? `🔥 ${tr('Estrada do Inferno')}`
-                    : active3DMapId === 'praia'
-                      ? `🏖️ ${tr('Orla de Copacabana')}`
-                      : `🏘️ ${tr('Vila & Quebrada')}`}
+                  {(() => {
+                    const brCfg = getBrasilMap(active3DMapId);
+                    if (brCfg) return `🗺️ ${tr(brCfg.title)}`;
+                    if (active3DMapId === 'inferno') return `🔥 ${tr('Estrada do Inferno')}`;
+                    if (active3DMapId === 'praia') return `🏖️ ${tr('Orla de Copacabana')}`;
+                    return `🏘️ ${tr('Vila & Quebrada')}`;
+                  })()}
                 </span>
               </div>
               <span className="px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/50 text-[9px] font-black uppercase text-amber-200">
@@ -5529,7 +5560,9 @@ export const TropicalVilaRunner: React.FC<TropicalVilaRunnerProps> = ({
               CARAMELO RUN
             </h1>
             <span className="mt-1.5 text-xs sm:text-sm font-fun font-bold tracking-widest uppercase text-amber-100/95 drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)]">
-              {active3DMapId === 'inferno'
+              {getBrasilMap(active3DMapId)
+                ? tr(getBrasilMap(active3DMapId)!.title)
+                : active3DMapId === 'inferno'
                 ? tr('Estrada do Inferno')
                 : active3DMapId === 'praia'
                 ? tr('Orla de Copacabana')
@@ -5583,7 +5616,9 @@ export const TropicalVilaRunner: React.FC<TropicalVilaRunnerProps> = ({
 
           <div className="relative z-10 flex flex-col items-center text-center pt-4 sm:pt-8 select-none">
             <h2 className="cartoon-title-gold-3d text-2xl sm:text-4xl tracking-wide uppercase drop-shadow-[0_6px_20px_rgba(0,0,0,0.92)]">
-              {mapLoadingState.targetMapId === 'inferno'
+              {getBrasilMap(mapLoadingState.targetMapId)
+                ? tr(getBrasilMap(mapLoadingState.targetMapId)!.title)
+                : mapLoadingState.targetMapId === 'inferno'
                 ? tr('Estrada do Inferno')
                 : mapLoadingState.targetMapId === 'praia'
                 ? tr('Orla de Copacabana')
@@ -5656,7 +5691,9 @@ export const TropicalVilaRunner: React.FC<TropicalVilaRunnerProps> = ({
                         : 'border-[#fbbf24]/60 text-[#fde047]'
                     }`}
                   >
-                    {active3DMapId === 'inferno'
+                    {getBrasilMap(active3DMapId)
+                      ? `🎬 ${tr(getBrasilMap(active3DMapId)!.title).toUpperCase()} • ${tr(getBrasilMap(active3DMapId)!.tag)}`
+                      : active3DMapId === 'inferno'
                       ? tr('🔥 BEM-VINDO AO INFERNO • CARAMELO DO MAU NA SUA COLA!')
                       : active3DMapId === 'praia'
                       ? tr('🎬 CHEGADA NA ORLA DE COPACABANA • CARAMELO NA COLA!')
@@ -8272,9 +8309,9 @@ export const TropicalVilaRunner: React.FC<TropicalVilaRunnerProps> = ({
 
               <div className="flex items-center gap-2.5">
                 <span className="px-3 py-1.5 rounded-xl bg-emerald-600/90 border border-emerald-300 text-xs font-black text-white uppercase shadow">
-                  {difficulty === 'infinite'
+                  {difficulty === 'infinite' || isAdmUser
                     ? tr('♾️ TODOS OS MAPAS LIBERADOS (INCLUINDO HARDCORE!)')
-                    : tr('2 DISPONÍVEIS • 8 EM BREVE')}
+                    : `${MENU_ORDER.filter((mid) => isBrasilMapUnlocked(mid, storage.getCurrentUser()?.stats.maiorPontuacao || 0, false)).length} ${tr('DISPONÍVEIS')} • ${tr('10 MAPAS DO BRASIL')}`}
                 </span>
                 <OctagonCloseButton
                   onClick={() => {
@@ -8285,215 +8322,132 @@ export const TropicalVilaRunner: React.FC<TropicalVilaRunnerProps> = ({
               </div>
             </div>
 
-            {/* CARDS PRINCIPAIS MAIS LIMPOS COM FOCO NA IMAGEM REAL 3D (NO MODO INFINITO INCLUI O MAPA DO HARDCORE!) */}
-            <div
-              className={`grid grid-cols-1 ${
-                difficulty === 'infinite' ? 'md:grid-cols-3' : 'md:grid-cols-2'
-              } gap-3.5 sm:gap-4`}
-            >
-              {(
-                [
-                  {
-                    id: 'favela' as MapId,
-                    num: '01',
-                    title: tr('Vila & Quebrada Tropical'),
-                    tag: tr('CRISTO 3D • FAVELA & LADEIRAS'),
-                    coords: '22°57′06″S • 43°12′37″O',
-                  },
-                  {
-                    id: 'praia' as MapId,
-                    num: '02',
-                    title: tr('Orla de Copacabana 3D'),
-                    tag: tr('PRAIA 3D • CALÇADÃO & MAR'),
-                    coords: '22°58′14″S • 43°10′56″O',
-                  },
-                  ...(difficulty === 'infinite'
-                    ? [
-                        {
-                          id: 'inferno' as MapId,
-                          num: '03',
-                          title: tr('Estrada do Inferno (Hardcore)'),
-                          tag: tr('🔥 MAPA DO HARDCORE LIBERADO NO INFINITO!'),
-                          coords: '66°06′06″S • 66°06′06″O',
-                        },
-                      ]
-                    : []),
-                ]
-              ).map((mapCard) => {
-                const isSelected = selectedMapId === mapCard.id;
-                const cap = map3DCaptures[mapCard.id];
-                return (
-                  <div
-                    key={mapCard.id}
-                    onClick={() => {
-                      sound.playClick();
-                      React.startTransition(() => {
-                        setSelectedMapId(mapCard.id);
-                        if (mapCard.id === 'inferno' && difficulty !== 'infinite' && difficulty !== 'extreme') {
-                          setDifficulty('extreme');
-                        } else if (mapCard.id !== 'inferno' && difficulty === 'extreme') {
-                          setDifficulty('easy');
-                        }
-                      });
-                      try {
-                        localStorage.setItem('caramelo_selected_map_id', mapCard.id);
-                      } catch {}
-                      if (mapCard.id === 'inferno' && difficulty !== 'infinite' && difficulty !== 'extreme') {
-                        sound.setMenuExtremeMode(true);
-                        try {
-                          localStorage.setItem('caramelo_difficulty_v2', 'extreme');
-                        } catch {}
-                      } else if (mapCard.id !== 'inferno' && difficulty === 'extreme') {
-                        sound.setMenuExtremeMode(false);
-                        try {
-                          localStorage.setItem('caramelo_difficulty_v2', 'easy');
-                        } catch {}
-                      }
-                    }}
-                    className={`group relative p-2.5 sm:p-3 rounded-2xl cursor-pointer transition-all flex flex-col justify-between gap-2.5 border-2 ${
-                      isSelected
-                        ? 'bg-gradient-to-b from-[#422310] to-[#211007] border-[#fde047] ring-2 ring-[#fde047]/50 shadow-[0_0_24px_rgba(251,191,36,0.26)]'
-                        : 'bg-gradient-to-b from-[#2b160a] to-[#170c06] border-[#fbbf24]/50 hover:border-[#fde047]'
-                    }`}
-                  >
-                    <div className="relative h-44 sm:h-52 w-full rounded-xl overflow-hidden border border-[#fbbf24]/55 bg-[#1a0f08] shadow-lg">
-                      {cap ? (
-                        <img
-                          src={cap}
-                          alt={mapCard.title}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                          draggable={false}
-                        />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center bg-[#1c1008]">
-                          <div className="w-6 h-6 border-2 border-amber-400/30 border-t-amber-400 rounded-full animate-spin" />
-                        </div>
-                      )}
-
-                      <div
-                        className="absolute inset-0 pointer-events-none"
-                        style={{
-                          background:
-                            'linear-gradient(180deg, rgba(0,0,0,0.28) 0%, rgba(0,0,0,0) 45%, rgba(0,0,0,0.72) 100%)',
-                        }}
-                      />
-
-                      <div className="absolute top-2.5 left-2.5 right-2.5 flex items-start justify-between gap-2">
-                        <span className="px-2.5 py-1 rounded-lg bg-emerald-600/95 border border-emerald-200 text-[10px] font-black text-white uppercase shadow shrink-0">
-                          {tr('MAPA')} {mapCard.num}
-                        </span>
-
-                        <div className="flex flex-wrap items-center justify-end gap-1.5">
-                          {cap && (
+            {/* BRASIL WORLD: 10 MAPAS REGIONAIS (2 liberados + progressão por pontuação máxima já salva) */}
+            {(() => {
+              const bestForUnlock = storage.getCurrentUser()?.stats.maiorPontuacao || 0;
+              const unlockAll = difficulty === 'infinite' || isAdmUser;
+              const cards = MENU_ORDER.map((id, i) => {
+                const cfg = getBrasilMap(id);
+                return {
+                  id: id as MapId,
+                  num: i + 1,
+                  title: cfg ? cfg.title : 'Copacabana: Orla do Rio',
+                  tag: cfg ? cfg.tag : 'PRAIA 3D • CALÇADÃO & MAR',
+                  coords: cfg ? cfg.coords : '22°58′14″S • 43°10′56″O',
+                  cover: cfg ? cfg.cover : map3DCaptures['praia'] || '/images/maps/capa_praia.jpg',
+                  features: cfg ? cfg.features : ['Calçadão de ondas', 'Quiosques', 'Mar e morros', 'Aviões'],
+                  unlocked: isBrasilMapUnlocked(id, bestForUnlock, unlockAll),
+                  need: cfg ? cfg.unlockScore : 0,
+                  hint: cfg ? cfg.unlockHint : 'Liberado',
+                };
+              });
+              const pickMap = (id: MapId) => {
+                sound.playClick();
+                React.startTransition(() => {
+                  setSelectedMapId(id);
+                  if (id === 'inferno' && difficulty !== 'infinite' && difficulty !== 'extreme') setDifficulty('extreme');
+                  else if (id !== 'inferno' && difficulty === 'extreme') setDifficulty('easy');
+                });
+                try { localStorage.setItem('caramelo_selected_map_id', id); } catch {}
+                if (id === 'inferno' && difficulty !== 'infinite' && difficulty !== 'extreme') {
+                  sound.setMenuExtremeMode(true);
+                  try { localStorage.setItem('caramelo_difficulty_v2', 'extreme'); } catch {}
+                } else if (id !== 'inferno' && difficulty === 'extreme') {
+                  sound.setMenuExtremeMode(false);
+                  try { localStorage.setItem('caramelo_difficulty_v2', 'easy'); } catch {}
+                }
+              };
+              return (
+                <>
+                  <div className="grid grid-cols-2 lg:grid-cols-5 gap-2.5 sm:gap-3">
+                    {cards.map((card) => {
+                      const isSelected = selectedMapId === card.id;
+                      const pct = card.need > 0 ? Math.min(100, Math.round((bestForUnlock / card.need) * 100)) : 100;
+                      return (
+                        <div
+                          key={card.id}
+                          onClick={() => {
+                            if (!card.unlocked) {
+                              sound.playClick();
+                              showQuickToast(`🔒 ${tr('Mapa')} ${card.num} (${tr(card.title)}) — ${tr(card.hint)}`);
+                              return;
+                            }
+                            pickMap(card.id);
+                          }}
+                          className={`group relative p-2 rounded-2xl cursor-pointer transition-all flex flex-col gap-2 border-2 ${
+                            !card.unlocked
+                              ? 'bg-[#160d07]/90 border-stone-700/70 hover:border-stone-500'
+                              : isSelected
+                              ? 'bg-gradient-to-b from-[#422310] to-[#211007] border-[#fde047] ring-2 ring-[#fde047]/50 shadow-[0_0_24px_rgba(251,191,36,0.26)]'
+                              : 'bg-gradient-to-b from-[#2b160a] to-[#170c06] border-[#fbbf24]/50 hover:border-[#fde047]'
+                          }`}
+                        >
+                          <div className="relative h-28 sm:h-32 w-full rounded-xl overflow-hidden border border-[#fbbf24]/40 bg-[#1a0f08]">
+                            <img
+                              src={card.cover}
+                              alt={tr(card.title)}
+                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 select-none"
+                              style={card.unlocked ? undefined : { filter: 'grayscale(100%) blur(2.2px) brightness(0.62) contrast(1.08)', transform: 'scale(1.08)' }}
+                              draggable={false}
+                            />
+                            <div className="absolute inset-0 pointer-events-none" style={{ background: 'linear-gradient(180deg, rgba(0,0,0,0.25) 0%, rgba(0,0,0,0) 45%, rgba(0,0,0,0.7) 100%)' }} />
+                            <span className={`absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded text-[9px] font-black ${card.unlocked ? 'bg-emerald-600/95 text-white border border-emerald-200' : 'bg-black/80 text-stone-300'}`}>
+                              {tr('MAPA')} {card.num < 10 ? `0${card.num}` : card.num}
+                            </span>
+                            {!card.unlocked && (
+                              <div className="absolute inset-0 bg-black/30 flex items-center justify-center">
+                                <div className="w-8 h-8 rounded-full bg-black/75 border border-white/25 flex items-center justify-center shadow-lg">
+                                  <Lock className="w-4 h-4 text-stone-300" />
+                                </div>
+                              </div>
+                            )}
+                            <div className="absolute bottom-1.5 left-2 right-2 text-[8.5px] font-black uppercase tracking-wider text-[#fde047] truncate drop-shadow">{tr(card.tag)}</div>
+                          </div>
+                          <div className={`text-[12px] sm:text-[13px] font-black leading-tight px-0.5 ${card.unlocked ? 'text-white' : 'text-stone-300'}`}>
+                            {card.num}. {tr(card.title)}
+                          </div>
+                          <div className="flex flex-wrap gap-1 px-0.5">
+                            {card.features.slice(0, 3).map((f) => (
+                              <span key={f} className={`px-1.5 py-0.5 rounded-md text-[8.5px] font-bold border ${card.unlocked ? 'bg-amber-500/15 border-amber-400/40 text-amber-200' : 'bg-stone-800/70 border-stone-600/50 text-stone-400'}`}>{tr(f)}</span>
+                            ))}
+                          </div>
+                          {card.unlocked ? (
                             <button
                               type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                sound.playUiClick('tap');
-                                openFullscreenPreview(
-                                  cap,
-                                  `${tr('Mapa')} ${mapCard.num} — ${mapCard.title}`,
-                                  `${mapCard.tag} • ${mapCard.coords}`,
-                                  () => getOrRenderMapGameplayCapture(mapCard.id, { highRes: true }),
-                                  true
-                                );
-                              }}
-                              title={tr('Abrir imagem do mapa em Tela Cheia')}
-                              className="px-2 py-0.5 rounded-md bg-black/75 hover:bg-amber-500 hover:text-stone-950 backdrop-blur-sm border border-[#fde047]/70 text-[9.5px] font-mono font-black text-[#fde047] transition-colors cursor-pointer whitespace-nowrap"
+                              onClick={(e) => { e.stopPropagation(); pickMap(card.id); beginMapLoadAndStart(card.id); }}
+                              className="px-3 py-1.5 rounded-xl cartoon-btn-green font-black text-[11px] uppercase tracking-wider flex items-center justify-center gap-1 shadow-lg hover:scale-[1.03] transition-transform cursor-pointer"
                             >
-                              🔍 {tr('TELA CHEIA')}
+                              <Play className="w-3.5 h-3.5 fill-current" />
+                              <span>{tr('JOGAR')}</span>
                             </button>
+                          ) : (
+                            <div className="px-0.5">
+                              <div className="h-1.5 w-full rounded-full bg-stone-800 overflow-hidden"><div className="h-full bg-amber-500/80" style={{ width: `${pct}%` }} /></div>
+                              <div className="text-[9px] font-bold text-stone-400 mt-1">{tr(card.hint)} • {Math.floor(bestForUnlock)}/{card.need}</div>
+                            </div>
                           )}
-                          <span className="px-2 py-0.5 rounded-md bg-black/65 backdrop-blur-sm border border-amber-300/40 text-[9.5px] font-mono font-bold text-amber-200 whitespace-nowrap">
-                            🗺️ {tr('VER')}
-                          </span>
                         </div>
-                      </div>
-
-                      <div className="absolute bottom-2.5 left-3 right-3 flex items-end justify-between gap-2">
-                        <div>
-                          <div className="text-[9.5px] font-black uppercase tracking-wider text-[#fde047]">
-                            {mapCard.tag}
-                          </div>
-                          <h4 className="text-base sm:text-xl font-black uppercase text-white leading-tight drop-shadow">
-                            {mapCard.title}
-                          </h4>
-                        </div>
-
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            beginMapLoadAndStart(mapCard.id);
-                          }}
-                          className="px-3.5 py-2 rounded-xl cartoon-btn-green font-black text-xs uppercase tracking-wider flex items-center gap-1 flex-shrink-0 shadow-lg hover:scale-105 transition-transform cursor-pointer"
-                        >
-                          <Play className="w-3.5 h-3.5 fill-current" />
-                          <span>{tr('JOGAR')}</span>
-                        </button>
-                      </div>
-                    </div>
+                      );
+                    })}
                   </div>
-                );
-              })}
-            </div>
-
-            {/* GRADE COMPACTA E LIMPA DOS 8 MAPAS BLOQUEADOS */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-2.5">
-              {[
-                { num: 3, key: 'centro_sp', title: 'Paulista & Sé (SP)' },
-                { num: 4, key: 'sertanejo', title: 'Lapa & Arcos (RJ)' },
-                { num: 5, key: 'pelourinho', title: 'Pelourinho (BA)' },
-                { num: 6, key: 'ponte_rio', title: 'Ponte Estaiada (SP)' },
-                { num: 7, key: 'amazonia', title: 'Sertão & Cânions' },
-                { num: 8, key: 'curitiba', title: 'Amazônia & Porto' },
-                { num: 9, key: 'pantanal', title: 'Serra & Araucárias' },
-                { num: 10, key: 'brasilia', title: 'Eixo Monumental (DF)' },
-              ].map((m) => {
-                const capUrl = map3DCaptures[m.key] || map3DCaptures['favela'];
-                const localizedBlockedTitle = tr(m.title);
-                return (
-                  <button
-                    key={m.num}
-                    type="button"
-                    onClick={() => {
-                      sound.playClick();
-                      showQuickToast(`🔒 ${tr('Mapa')} ${m.num} (${localizedBlockedTitle}) ${tr('será desbloqueado em breve!')}`);
-                    }}
-                    className="group p-2 rounded-2xl flex flex-col justify-between gap-1.5 text-left cursor-pointer transition-all relative bg-[#160d07]/90 border border-stone-700/70 hover:border-stone-500"
-                  >
-                    <div className="w-full h-20 sm:h-24 rounded-xl border border-stone-700/80 relative overflow-hidden flex items-center justify-center bg-stone-900">
-                      {capUrl && (
-                        <img
-                          src={capUrl}
-                          alt={localizedBlockedTitle}
-                          className="w-full h-full object-cover select-none"
-                          style={{
-                            filter: 'grayscale(100%) blur(2.4px) brightness(0.6) contrast(1.08)',
-                            transform: 'scale(1.08)',
-                          }}
-                          draggable={false}
-                        />
-                      )}
-
-                      <div className="absolute inset-0 bg-black/35 flex items-center justify-center">
-                        <div className="w-7 h-7 rounded-full bg-black/75 border border-white/25 flex items-center justify-center shadow-lg">
-                          <Lock className="w-3.5 h-3.5 text-stone-300" />
-                        </div>
-                      </div>
-
-                      <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-black/80 text-[8.5px] font-black text-stone-300">
-                        {tr('MAPA')} {m.num < 10 ? `0${m.num}` : m.num}
-                      </span>
-                    </div>
-
-                    <div className="text-[11px] font-black text-stone-300 truncate px-0.5">
-                      {m.num}. {localizedBlockedTitle}
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
+                  <div className="flex flex-wrap items-center gap-2 text-[10px]">
+                    <button type="button" onClick={() => pickMap('favela')} className={`px-2.5 py-1 rounded-lg border font-black uppercase ${selectedMapId === 'favela' ? 'bg-amber-500 text-stone-950 border-amber-200' : 'bg-black/50 text-amber-200 border-amber-500/40 hover:border-amber-300'}`}>
+                      🗺️ {tr('Rio Clássico: Cristo & Favela')}
+                    </button>
+                    {(difficulty === 'infinite' || isAdmUser) && (
+                      <button type="button" onClick={() => pickMap('inferno')} className={`px-2.5 py-1 rounded-lg border font-black uppercase ${selectedMapId === 'inferno' ? 'bg-red-600 text-white border-red-200' : 'bg-black/50 text-red-300 border-red-500/50 hover:border-red-300'}`}>
+                        🔥 {tr('Estrada do Inferno (Hardcore)')}
+                      </button>
+                    )}
+                    {selectedMapId !== 'inferno' && (
+                      <button type="button" onClick={() => beginMapLoadAndStart(selectedMapId)} className="ml-auto px-4 py-1.5 rounded-xl cartoon-btn-green font-black text-xs uppercase tracking-wider flex items-center gap-1 cursor-pointer">
+                        <Play className="w-3.5 h-3.5 fill-current" /> {tr('JOGAR MAPA SELECIONADO')}
+                      </button>
+                    )}
+                  </div>
+                </>
+              );
+            })()}
           </div>
         </div>
       )}
@@ -8555,8 +8509,8 @@ export const TropicalVilaRunner: React.FC<TropicalVilaRunnerProps> = ({
 
       <AuthModal
         isOpen={isSettingsAuthOpen}
-        initialTab={authRequireAccount ? 'register' : 'login'}
-        requireAccount={authRequireAccount}
+        initialTab={!currentUser ? 'guest' : authRequireAccount ? 'register' : 'login'}
+        requireAccount={false}
         onClose={() => {
           setIsSettingsAuthOpen(false);
           setAuthRequireAccount(false);
@@ -8576,9 +8530,13 @@ export const TropicalVilaRunner: React.FC<TropicalVilaRunnerProps> = ({
           const shouldContinuePlay = pendingStartAfterAuthRef.current;
           pendingStartAfterAuthRef.current = false;
           showQuickToast(
-            updated ? `🐾 Conectado como @${updated.nickname}!` : '✅ Conta atualizada!'
+            updated
+              ? updated.isGuest
+                ? `🐕 Conectado como Convidado (@${updated.nickname})!`
+                : `🐾 Conectado como @${updated.nickname}!`
+              : '✅ Conta atualizada!'
           );
-          if (shouldContinuePlay && updated && !updated.isGuest) {
+          if (shouldContinuePlay && updated) {
             if (difficulty === 'extreme') {
               setShowExtremeConfirmModal(true);
             } else {

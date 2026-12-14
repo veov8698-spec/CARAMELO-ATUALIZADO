@@ -28,6 +28,11 @@ export interface LensSplashFx {
   intensity: number;
 }
 
+export interface LeafSplashFx {
+  id: number;
+  intensity: number;
+}
+
 export interface BlueHitFlashFx {
   id: number;
   quality: 'weak' | 'good' | 'perfect';
@@ -49,6 +54,7 @@ export interface PowerHudNoticeFx {
 export interface TransientFxState {
   vehiclePassBlur: VehiclePassBlurFx | null;
   lensSplash: LensSplashFx | null;
+  leafSplash: LeafSplashFx | null;
   blueHitFlash: BlueHitFlashFx | null;
   redDamageFlash: number | null;
   soulLiberatedBadge: number | null;
@@ -69,6 +75,7 @@ let runCashState: RunCashState = {
 let transientFxState: TransientFxState = {
   vehiclePassBlur: null,
   lensSplash: null,
+  leafSplash: null,
   blueHitFlash: null,
   redDamageFlash: null,
   soulLiberatedBadge: null,
@@ -153,6 +160,7 @@ export function resetTransientFxState(): void {
   if (
     transientFxState.vehiclePassBlur === null &&
     transientFxState.lensSplash === null &&
+    transientFxState.leafSplash === null &&
     transientFxState.blueHitFlash === null &&
     transientFxState.redDamageFlash === null &&
     transientFxState.soulLiberatedBadge === null &&
@@ -165,6 +173,7 @@ export function resetTransientFxState(): void {
   setTransientFxState({
     vehiclePassBlur: null,
     lensSplash: null,
+    leafSplash: null,
     blueHitFlash: null,
     redDamageFlash: null,
     soulLiberatedBadge: null,

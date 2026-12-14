@@ -1,6 +1,8 @@
+import type { BrasilMapId } from './brasil/maps';
+
 export type TrophyPlayMode = 'moto' | 'caramelo';
 export type TrophyDifficulty = 'easy' | 'medium' | 'hard' | 'extreme' | 'infinite';
-export type TrophyMapId = 'favela' | 'praia' | 'inferno';
+export type TrophyMapId = 'favela' | 'praia' | 'inferno' | BrasilMapId;
 
 export type TrophyId =
   | 'hardcore_best_player'

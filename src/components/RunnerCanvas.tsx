@@ -43,6 +43,12 @@ import {
   type PlayMode,
 } from '../services/carameloModelLoader';
 import {
+  createAnimatedAnimal,
+  preloadAnimalsForMap,
+  type AnimatedAnimalInstance,
+} from '../services/animalModelLoader';
+import { patchTransientFxState } from '../services/gameplayFxStore';
+import {
   createTrafficVehiclePool,
   type PooledTrafficVehicle,
 } from '../services/trafficVehicleLoader';
@@ -206,9 +212,15 @@ const _manholeSpecLocalMat = new THREE.Matrix4().compose(
   new THREE.Vector3(0.34, 0.34, 0.34),
 );
 
+import { BrasilWorld, forceHide, readBrasilSeed } from '../game/brasil/world';
+import { getBrasilMap, type BrasilMapId } from '../game/brasil/maps';
+import { SLOT_VARIANTS } from '../game/brasil/scenery';
+import { buildCumulusLayer, type BrasilSky } from '../game/brasil/gfx';
+import { brasilAmbience } from '../game/brasil/ambience';
+
 export type GamePhase = 'title' | 'playing' | 'paused' | 'gameover';
 export type BitePrecisionQuality = 'miss' | 'weak' | 'good' | 'perfect';
-export type MapId = 'favela' | 'praia' | 'inferno';
+export type MapId = 'favela' | 'praia' | 'inferno' | BrasilMapId;
 
 export interface HudSnapshot {
   score: number;
@@ -619,6 +631,97 @@ export const RunnerCanvas: React.FC<RunnerCanvasProps> = React.memo(({
     camera.updateProjectionMatrix();
     camera.position.set(0, 2.75, 5.55);
     camera.lookAt(0, 2.1, -36);
+    scene.add(camera);
+
+    // Pré-carrega modelos 3D animados de animais (Jacaré, Araras 1 & 2, Abutre, Lagarto)
+    preloadAnimalsForMap(mapId);
+
+    // Lagarto 3D cômico montado no vidro da câmera (barriga virada para os espectadores, olha e pula pro mato!)
+    const cameraLizardRig = new THREE.Group();
+    cameraLizardRig.name = 'CameraLizardAmbushRig';
+    cameraLizardRig.visible = false;
+    const camLizardFillLight = new THREE.PointLight(0xfff4d6, 0.9, 4.2);
+    camLizardFillLight.position.set(0.35, 0.45, -0.5);
+    cameraLizardRig.add(camLizardFillLight);
+    camera.add(cameraLizardRig);
+
+    let cameraLizardAnim: AnimatedAnimalInstance | null = null;
+    let lizardAmbushActive = false;
+    let lizardAmbushClock = 0;
+    let lizardPhaseClip: 'walk' | 'idle' | 'atac' | '' = '';
+    let lizardExitDir = 1;
+    let leafSplashTimeoutId = 0;
+    const LIZARD_SHOW_DURATION = 3.45;
+
+    if (mapId === 'amazonia') {
+      void createAnimatedAnimal('lizard', { curved: false, scale: 0.92 }).then((anim) => {
+        if (!anim || isDisposed) {
+          anim?.dispose();
+          return;
+        }
+        cameraLizardAnim = anim;
+        anim.root.position.set(0, 0, 0);
+        cameraLizardRig.add(anim.root);
+      });
+    }
+
+    const triggerLeafAmbushWithLizard = (intensity = 1.0) => {
+      if (leafSplashTimeoutId) {
+        window.clearTimeout(leafSplashTimeoutId);
+      }
+      patchTransientFxState({
+        leafSplash: { id: Date.now() + Math.random(), intensity },
+      });
+      leafSplashTimeoutId = window.setTimeout(() => {
+        leafSplashTimeoutId = 0;
+        patchTransientFxState({ leafSplash: null });
+      }, 3450);
+
+      if (cameraLizardAnim && !lizardAmbushActive) {
+        lizardAmbushActive = true;
+        lizardAmbushClock = 0;
+        lizardPhaseClip = 'walk';
+        lizardExitDir = Math.random() < 0.5 ? -1 : 1;
+        cameraLizardAnim.playClip('walk', { timeScale: 1.35, fade: 0.08 });
+        cameraLizardRig.visible = inspectedHouseRef.current === null;
+      }
+    };
+
+    // Araras 3D cinematográficas na cutscene do Caramelo e sobrevoos periódicos na Amazônia / Praias
+    const macawGroup = new THREE.Group();
+    macawGroup.name = 'CinematicMacaws3D';
+    macawGroup.visible = false;
+    scene.add(macawGroup);
+    const macawInstances: AnimatedAnimalInstance[] = [];
+    const showMacawsOnMap =
+      mapId === 'amazonia' || mapId === 'praia' || mapId === 'floripa' || mapId === 'pantanal' || mapId === 'favela';
+    if (showMacawsOnMap) {
+      void Promise.all([
+        createAnimatedAnimal('parrot1', { curved: false, scale: 1.25 }),
+        createAnimatedAnimal('parrot2', { curved: false, scale: 1.15 }),
+      ]).then(([p1, p2]) => {
+        if (isDisposed) {
+          p1?.dispose();
+          p2?.dispose();
+          return;
+        }
+        if (p1) {
+          p1.playClip('fly', { timeScale: 1.25 });
+          macawInstances.push(p1);
+          macawGroup.add(p1.root);
+        }
+        if (p2) {
+          p2.playClip('fly', { timeScale: 1.18 }) || p2.playClip('idle');
+          macawInstances.push(p2);
+          macawGroup.add(p2.root);
+        }
+      });
+    }
+    let beachMacawFlybyActive = false;
+    let beachMacawFlybyClock = 0;
+    let beachMacawFlybyDir = 1;
+    let beachMacawNextTimer = mapId === 'amazonia' ? 3.5 : 8.5;
+    let introMacawCryPlayed = false;
 
     // 3. Iluminação Solar Direcional Equilibrada c/ Sombras Projetadas Limpas & Sem Flicker (Item 9 & Item 10)
     const hemiLight = new THREE.HemisphereLight(0xfff8eb, 0x4d7c0f, 1.05);
@@ -648,6 +751,13 @@ export const RunnerCanvas: React.FC<RunnerCanvasProps> = React.memo(({
 
     const isPraia = mapId === 'praia';
     const isInferno = mapId === 'inferno' || difficultyRef.current === 'extreme';
+    // BRASIL WORLD: 9 mapas regionais procedurais (Copacabana = mapa 'praia' original)
+    const brasilCfg = isInferno ? null : getBrasilMap(mapId);
+    const isBrasil = !!brasilCfg;
+    const brasilWorld: BrasilWorld | null = brasilCfg ? new BrasilWorld(brasilCfg, readBrasilSeed(brasilCfg.seed)) : null;
+    let brasilSlowTimer = 0;
+    let brasilSlowFactor = 1.0;
+    let oldCloudLayer: BrasilSky | null = null;
     worldCurveUniforms.uLadeiraSlope.value = isPraia ? 1.0 : 0.0;
     worldCurveUniforms.uInfernoMapMix.value = isInferno ? 1.0 : 0.0;
 
@@ -680,6 +790,15 @@ export const RunnerCanvas: React.FC<RunnerCanvasProps> = React.memo(({
     const nightStarsAndAurora = buildNightSkyStarsAndAurora();
     nightStarsAndAurora.group.visible = !isInferno;
     scene.add(nightStarsAndAurora.group);
+    if (brasilWorld) {
+      [skyDome, realisticSun.group, favelaVaultedClouds.mesh, nightStarsAndAurora.group].forEach(forceHide);
+      brasilWorld.attach(scene);
+    } else if (!isInferno) {
+      // Céu realista: nuvens cúmulos volumosas sobre o domo dos mapas originais
+      oldCloudLayer = buildCumulusLayer(0.9, isPraia ? 0.05 : 0.12, 4711);
+      scene.add(oldCloudLayer.group);
+      forceHide(favelaVaultedClouds.mesh);
+    }
 
     // Elementos Exclusivos do Mapa INFERNO (Nuvens Carmesim + Meteoros + Vulcões + Portal de Saída + Criaturas Voadoras)
     const infernoCeilingMountains = isInferno ? buildInfernoUpsideDownCeilingMountains() : null;
@@ -850,6 +969,17 @@ export const RunnerCanvas: React.FC<RunnerCanvasProps> = React.memo(({
 
       rimLight.color.copy(_rimDay).lerp(_rimNight, nightMix);
       rimLight.intensity = THREE.MathUtils.lerp(0.52, 0.96, nightMix);
+      if (brasilWorld) {
+        brasilWorld.applyAtmosphere(
+          { scene, fogColor, sun: sunLight, hemi: hemiLight, rim: rimLight, curve: worldCurveUniforms },
+          elapsed,
+        );
+        currentDaylightFactor = 1.0;
+        currentNightMix = 0.0;
+      } else if (oldCloudLayer) {
+        oldCloudLayer.update(elapsed * 1.2, 0);
+        oldCloudLayer.setLight?.(currentDaylightFactor);
+      }
     };
 
     updateSkyRef.current = (nextPreset: SkyPreset) => {
@@ -899,11 +1029,14 @@ export const RunnerCanvas: React.FC<RunnerCanvasProps> = React.memo(({
     }
 
     // 6. Wider Forward-Only Cracked Brazilian Asphalt Road (11.6m wide)
-    const roadTex = isInferno
-      ? createInfernoRoadTexture(maxAniso)
-      : isPraia
-        ? createBeachRoadTexture(maxAniso)
-        : createStreetRoadTexture(maxAniso);
+    const brasilTex = brasilWorld ? brasilWorld.makeRoadTextures(maxAniso) : null;
+    const roadTex =
+      brasilTex?.road ??
+      (isInferno
+        ? createInfernoRoadTexture(maxAniso)
+        : isPraia
+          ? createBeachRoadTexture(maxAniso)
+          : createStreetRoadTexture(maxAniso));
     const roadBumpTex = isPraia
       ? createBeachRoadBumpTexture(maxAniso)
       : createStreetRoadBumpTexture(maxAniso);
@@ -919,6 +1052,7 @@ export const RunnerCanvas: React.FC<RunnerCanvasProps> = React.memo(({
       envMapIntensity: surfaceEnvIntensity,
     });
     applyWorldCurvatureToMaterial(roadMat);
+    if (isBrasil) roadMat.bumpScale = 0.02;
 
     let ewmaFrameMs = 16.6;
     let adaptiveDprMult = 1.0;
@@ -1046,9 +1180,9 @@ export const RunnerCanvas: React.FC<RunnerCanvasProps> = React.memo(({
     sceneDisposableGeos.push(roadMesh.geometry);
 
     // Sidewalks + Curbs & Coastal Beach / Favela Ground extended behind +Z so intro cutscenes show full street & neighborhood!
-    const sidewalkTex = isInferno
-      ? createInfernoCrackedSidewalkTexture(maxAniso)
-      : createSidewalkTexture(maxAniso);
+    const sidewalkTex =
+      brasilTex?.shoulder ??
+      (isInferno ? createInfernoCrackedSidewalkTexture(maxAniso) : createSidewalkTexture(maxAniso));
     sidewalkTex.repeat.set(2.5, 27 * roadTexScaleZ);
     sceneDisposableTexs.push(sidewalkTex);
     const copacabanaTex =
@@ -1168,7 +1302,7 @@ export const RunnerCanvas: React.FC<RunnerCanvasProps> = React.memo(({
       applyWorldCurvatureToMaterial(sidewalkMat);
 
       const curbMat = new THREE.MeshStandardMaterial({
-        color: isInferno ? 0x3b120c : 0xf1f5f9,
+        color: isInferno ? 0x3b120c : brasilCfg ? brasilCfg.curb : 0xf1f5f9,
         roughness: 0.75,
         envMapIntensity: surfaceEnvIntensity,
       });
@@ -1249,20 +1383,24 @@ export const RunnerCanvas: React.FC<RunnerCanvasProps> = React.memo(({
     }
 
     // 7. Carregamento Progressivo Otimizado: cria os primeiros 6 slots síncronos e popula o restante sem travar!
-    const totalLeftHouses = isInferno ? 12 : HOUSE_VARIATIONS.length;
-    const totalRightHouses = isPraia ? 0 : isInferno ? 12 : HOUSE_VARIATIONS.length;
+    const totalLeftHouses = isInferno ? 12 : isBrasil ? SLOT_VARIANTS : HOUSE_VARIATIONS.length;
+    const totalRightHouses = isPraia ? 0 : isInferno ? 12 : isBrasil ? SLOT_VARIANTS : HOUSE_VARIATIONS.length;
     const syncLeftCount = Math.min(totalLeftHouses, 6);
     const syncRightCount = Math.min(totalRightHouses, 6);
     let lazyLeftHouseIdx = syncLeftCount;
     let lazyRightHouseIdx = syncRightCount;
 
     const leftHousePool: THREE.Group[] = Array.from({ length: syncLeftCount }, (_, idx) =>
-      isInferno
+      brasilWorld
+        ? brasilWorld.buildSlot(idx, 'left')
+        : isInferno
         ? buildInfernoBurningRuinedHouseSlot(idx * 2, 'left', maxAniso)
         : buildBrazilianHouse(HOUSE_VARIATIONS[idx], 'left', maxAniso)
     );
     const rightHousePool: THREE.Group[] = Array.from({ length: syncRightCount }, (_, idx) =>
-      isInferno
+      brasilWorld
+        ? brasilWorld.buildSlot(idx, 'right')
+        : isInferno
         ? buildInfernoBurningRuinedHouseSlot(idx * 2 + 1, 'right', maxAniso)
         : buildBrazilianHouse(HOUSE_VARIATIONS[idx], 'right', maxAniso)
     );
@@ -1557,13 +1695,13 @@ export const RunnerCanvas: React.FC<RunnerCanvasProps> = React.memo(({
     };
 
     const mountSlotMeshes = (slot: ActiveHouseSlot) => {
-      const expectedLeftRotY = isPraia || isInferno ? 0 : Math.PI / 2;
-      const expectedRightRotY = isPraia || isInferno ? 0 : -Math.PI / 2;
+      const expectedLeftRotY = isPraia || isInferno || isBrasil ? 0 : Math.PI / 2;
+      const expectedRightRotY = isPraia || isInferno || isBrasil ? 0 : -Math.PI / 2;
       slot.leftMesh.userData.baseRotY = expectedLeftRotY;
       slot.rightMesh.userData.baseRotY = expectedRightRotY;
       slot.leftMesh.rotation.set(0, expectedLeftRotY, 0);
       slot.rightMesh.rotation.set(0, expectedRightRotY, 0);
-      if (isPraia || isInferno) {
+      if (isPraia || isInferno || isBrasil) {
         slot.leftMesh.position.set(0, 0, slot.z);
         slot.rightMesh.position.set(0, 0, slot.z);
       } else {
@@ -1622,9 +1760,9 @@ export const RunnerCanvas: React.FC<RunnerCanvasProps> = React.memo(({
       rightFavela: THREE.Group;
     }
     const favelaPairs: FavelaPair[] = [];
-    const syncFavelaCount = !isPraia && !isInferno ? 4 : NUM_FAVELA_PAIRS;
+    const syncFavelaCount = !isPraia && !isInferno && !isBrasil ? 4 : NUM_FAVELA_PAIRS;
     let lazyFavelaIdx = syncFavelaCount;
-    if (!isPraia && !isInferno) {
+    if (!isPraia && !isInferno && !isBrasil) {
       for (let f = 0; f < syncFavelaCount; f++) {
         const z = 12.0 - f * FAVELA_STEP_Z;
         const leftFavela = buildHillsideFavelaCluster(f * 2, 'left', maxAniso);
@@ -1640,6 +1778,12 @@ export const RunnerCanvas: React.FC<RunnerCanvasProps> = React.memo(({
       }
     }
 
+    if (isBrasil) {
+      forceHide(corcovadoVista);
+      forceHide(horizonSkyline.group);
+      if (cristoBloomHaloMesh) forceHide(cristoBloomHaloMesh);
+    }
+
     // 9. Sidewalk Concrete Utility Poles with Sagging Electrical Wires
     interface PolePair {
       z: number;
@@ -1647,7 +1791,7 @@ export const RunnerCanvas: React.FC<RunnerCanvasProps> = React.memo(({
       rightPole: THREE.Group;
     }
     const polePairs: PolePair[] = [];
-    if (!isInferno) {
+    if (!isInferno && !isBrasil) {
       for (let p = 0; p < NUM_POLE_PAIRS; p++) {
         const z = 12.0 - p * POLE_STEP_Z;
         const leftPole = buildUtilityPoleWithWires('left', POLE_STEP_Z, p % 2 === 0, p % 3 === 0);
@@ -1670,7 +1814,7 @@ export const RunnerCanvas: React.FC<RunnerCanvasProps> = React.memo(({
       rightOrelhao: THREE.Group;
     }
     const orelhaoPairs: OrelhaoPair[] = [];
-    if (!isInferno) {
+    if (!isInferno && !isBrasil) {
       for (let o = 0; o < NUM_ORELHAO_PAIRS; o++) {
         const z = -22.0 - o * ORELHAO_STEP_Z;
         const activeSide: 'left' | 'right' = o % 2 === 0 ? 'left' : 'right';
@@ -1697,7 +1841,7 @@ export const RunnerCanvas: React.FC<RunnerCanvasProps> = React.memo(({
       rightBillboard: THREE.Group;
     }
     const billboardPairs: BillboardPair[] = [];
-    if (!isInferno) {
+    if (!isInferno && !isBrasil) {
       for (let b = 0; b < NUM_BILLBOARD_PAIRS; b++) {
         const leftZ = 4.2 - b * BILLBOARD_STEP_Z;
         const rightZ = -11.4 - b * BILLBOARD_STEP_Z;
@@ -3388,6 +3532,87 @@ export const RunnerCanvas: React.FC<RunnerCanvasProps> = React.memo(({
       waterSplashInstanced.instanceMatrix.needsUpdate = true;
     };
 
+    // 10H-2. Respingos de Barro Cartoon nas Rodas da Moto & Patas (Amazônia / Pistas de Lama — Zero GC!)
+    const MUD_SPLASH_POOL = 36;
+    const mudSplashGeo = new THREE.IcosahedronGeometry(0.072, 0);
+    const mudSplashMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
+    const mudSplashInstanced = new THREE.InstancedMesh(mudSplashGeo, mudSplashMat, MUD_SPLASH_POOL);
+    mudSplashInstanced.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    mudSplashInstanced.frustumCulled = false;
+    const msActive = new Uint8Array(MUD_SPLASH_POOL);
+    const msAge = new Float32Array(MUD_SPLASH_POOL);
+    const msLife = new Float32Array(MUD_SPLASH_POOL);
+    const msX = new Float32Array(MUD_SPLASH_POOL);
+    const msY = new Float32Array(MUD_SPLASH_POOL);
+    const msZ = new Float32Array(MUD_SPLASH_POOL);
+    const msVx = new Float32Array(MUD_SPLASH_POOL);
+    const msVy = new Float32Array(MUD_SPLASH_POOL);
+    const msVz = new Float32Array(MUD_SPLASH_POOL);
+    const msScale = new Float32Array(MUD_SPLASH_POOL);
+    let msCursor = 0;
+    let mudEmitAcc = 0;
+    let mudSplashBurstTimer = 0;
+    let carameloMudLevel = mapId === 'amazonia' ? 0.14 : 0;
+    const mudPalette = [0x4a2c12, 0x623c1b, 0x38200d, 0x734a24];
+    for (let i = 0; i < MUD_SPLASH_POOL; i++) {
+      mudSplashInstanced.setMatrixAt(i, _particleZeroMatrix);
+      mudSplashInstanced.setColorAt(i, _tmpColor.setHex(mudPalette[i % mudPalette.length]));
+    }
+    if (mudSplashInstanced.instanceColor) mudSplashInstanced.instanceColor.needsUpdate = true;
+    scene.add(mudSplashInstanced);
+
+    const emitMudClump = (ox: number, oy: number, oz: number, speedMs: number, latVx: number, count: number) => {
+      for (let k = 0; k < count; k++) {
+        const idx = msCursor;
+        msCursor = (msCursor + 1) % MUD_SPLASH_POOL;
+        msActive[idx] = 1;
+        msAge[idx] = 0;
+        msLife[idx] = 0.34 + Math.random() * 0.28;
+        msX[idx] = ox + (Math.random() - 0.5) * 0.26;
+        msY[idx] = oy + Math.random() * 0.18;
+        msZ[idx] = oz + (Math.random() - 0.5) * 0.24;
+        msVx[idx] = -latVx * 0.15 + (Math.random() - 0.5) * 2.4;
+        msVy[idx] = 1.9 + Math.random() * 3.1 + speedMs * 0.04;
+        msVz[idx] = 2.8 + speedMs * 0.24 + Math.random() * 2.6;
+        msScale[idx] = 0.55 + Math.random() * 1.15;
+      }
+    };
+
+    const updateMudSplashParticles = (dtStep: number) => {
+      let dirty = false;
+      for (let i = 0; i < MUD_SPLASH_POOL; i++) {
+        if (!msActive[i]) continue;
+        dirty = true;
+        msAge[i] += dtStep;
+        if (msAge[i] >= msLife[i] || msZ[i] > 5.4) {
+          msActive[i] = 0;
+          mudSplashInstanced.setMatrixAt(i, _particleZeroMatrix);
+          continue;
+        }
+        msVy[i] -= 18.0 * dtStep;
+        msX[i] += msVx[i] * dtStep;
+        msY[i] += msVy[i] * dtStep;
+        msZ[i] += msVz[i] * dtStep;
+        if (msY[i] < 0.03) {
+          msY[i] = 0.03;
+          msVy[i] = 0;
+        }
+        const env = (1.0 - msAge[i] / msLife[i]) * msScale[i];
+        _particleDummy.position.set(msX[i], msY[i], msZ[i]);
+        _particleDummy.rotation.set(msAge[i] * 8.0, msScale[i] * 2.0, -msVx[i] * 0.3);
+        _particleDummy.scale.set(env, env * 0.85, env * 1.15);
+        _particleDummy.updateMatrix();
+        mudSplashInstanced.setMatrixAt(i, _particleDummy.matrix);
+      }
+      if (dirty) mudSplashInstanced.instanceMatrix.needsUpdate = true;
+    };
+
+    const clearMudSplashParticles = () => {
+      msActive.fill(0);
+      for (let i = 0; i < MUD_SPLASH_POOL; i++) mudSplashInstanced.setMatrixAt(i, _particleZeroMatrix);
+      mudSplashInstanced.instanceMatrix.needsUpdate = true;
+    };
+
     // 10I. Pools Exclusivos do Modo Caramelo: Ossos Brancos 3D (InstancedMesh Batching) + Carne Vermelha Estratégica (máx 3 no mapa!)
     interface PooledWhiteBone {
       inUse: boolean;
@@ -4451,6 +4676,7 @@ export const RunnerCanvas: React.FC<RunnerCanvasProps> = React.memo(({
     const ALL_LANES: readonly LaneIndex[] = [-1, 0, 1];
     const shuffledCashLanes: [LaneIndex, LaneIndex, LaneIndex] = [-1, 0, 1];
     const isTrafficBlockingLane = (lane: LaneIndex, minZ: number, maxZ: number): boolean => {
+      if (brasilWorld && brasilWorld.isLaneBlocked(lane, minZ, maxZ)) return true;
       for (let i = 0; i < trafficPool.length; i++) {
         const v = trafficPool[i];
         if (v.inUse && v.lane === lane && v.z >= minZ && v.z <= maxZ) {
@@ -5088,6 +5314,27 @@ export const RunnerCanvas: React.FC<RunnerCanvasProps> = React.memo(({
     };
 
     const resetRun = () => {
+      brasilWorld?.reset();
+      brasilSlowTimer = 0;
+      brasilSlowFactor = 1.0;
+      mudSplashBurstTimer = 0;
+      mudEmitAcc = 0;
+      carameloMudLevel = mapId === 'amazonia' ? 0.14 : 0;
+      clearMudSplashParticles();
+      lizardAmbushActive = false;
+      lizardAmbushClock = 0;
+      lizardPhaseClip = '';
+      cameraLizardRig.visible = false;
+      if (leafSplashTimeoutId) {
+        window.clearTimeout(leafSplashTimeoutId);
+        leafSplashTimeoutId = 0;
+      }
+      patchTransientFxState({ leafSplash: null });
+      introMacawCryPlayed = false;
+      beachMacawFlybyActive = false;
+      beachMacawFlybyClock = 0;
+      beachMacawNextTimer = mapId === 'amazonia' ? 3.5 : 8.5;
+      leadCaramelo?.setMudLevel?.(carameloMudLevel);
       sound.setPlayerPlayMode(playModeRef.current);
       sound.stopSuperLaserChargeSfx();
       playerState = createInitialPlayerState(difficultyRef.current);
@@ -5389,7 +5636,9 @@ export const RunnerCanvas: React.FC<RunnerCanvasProps> = React.memo(({
       heartSpawnTimer = difficultyRef.current === 'extreme' ? 18.0 : 12.0;
       headlightGlareIntensity = 0;
       trafficWaveCounter = 0;
-      if (phaseRef.current === 'title') {
+      if (isBrasil) {
+        // tráfego e obstáculos deste mapa são gerados pelo Brasil World
+      } else if (phaseRef.current === 'title') {
         seedStaticMenuParkedCars();
       } else {
         menuParkedCarsSeeded = false;
@@ -6725,25 +6974,27 @@ export const RunnerCanvas: React.FC<RunnerCanvasProps> = React.memo(({
       Math.max(0, totalLeftHouses - syncLeftCount) +
         Math.max(0, totalRightHouses - syncRightCount) +
         (isPraia ? Math.max(0, NUM_CONDO_SLOTS - syncCondoCount) : 0) +
-        (!isPraia && !isInferno ? Math.max(0, NUM_FAVELA_PAIRS - syncFavelaCount) : 0),
+        (!isPraia && !isInferno && !isBrasil ? Math.max(0, NUM_FAVELA_PAIRS - syncFavelaCount) : 0),
     );
     const getLazyBuildCompletedRatio = (): number => {
       const remaining =
         Math.max(0, totalLeftHouses - lazyLeftHouseIdx) +
         Math.max(0, totalRightHouses - lazyRightHouseIdx) +
         (isPraia ? Math.max(0, NUM_CONDO_SLOTS - lazyCondoIdx) : 0) +
-        (!isPraia && !isInferno ? Math.max(0, NUM_FAVELA_PAIRS - lazyFavelaIdx) : 0);
+        (!isPraia && !isInferno && !isBrasil ? Math.max(0, NUM_FAVELA_PAIRS - lazyFavelaIdx) : 0);
       return Math.max(0, Math.min(1, 1 - remaining / totalInitialLazyItems));
     };
     const hasPendingLazyScene = (): boolean =>
       lazyLeftHouseIdx < totalLeftHouses ||
       lazyRightHouseIdx < totalRightHouses ||
       (isPraia && lazyCondoIdx < NUM_CONDO_SLOTS) ||
-      (!isPraia && !isInferno && lazyFavelaIdx < NUM_FAVELA_PAIRS);
+      (!isPraia && !isInferno && !isBrasil && lazyFavelaIdx < NUM_FAVELA_PAIRS);
 
     const stepOneLazySceneItem = (): boolean => {
       if (lazyLeftHouseIdx < totalLeftHouses) {
-        const g = isInferno
+        const g = brasilWorld
+          ? brasilWorld.buildSlot(lazyLeftHouseIdx, 'left')
+          : isInferno
           ? buildInfernoBurningRuinedHouseSlot(lazyLeftHouseIdx * 2, 'left', maxAniso)
           : buildBrazilianHouse(HOUSE_VARIATIONS[lazyLeftHouseIdx], 'left', maxAniso);
         leftHousePool.push(prewarmFadeableGroup(g));
@@ -6753,7 +7004,9 @@ export const RunnerCanvas: React.FC<RunnerCanvasProps> = React.memo(({
         return true;
       }
       if (lazyRightHouseIdx < totalRightHouses) {
-        const g = isInferno
+        const g = brasilWorld
+          ? brasilWorld.buildSlot(lazyRightHouseIdx, 'right')
+          : isInferno
           ? buildInfernoBurningRuinedHouseSlot(lazyRightHouseIdx * 2 + 1, 'right', maxAniso)
           : buildBrazilianHouse(HOUSE_VARIATIONS[lazyRightHouseIdx], 'right', maxAniso);
         rightHousePool.push(prewarmFadeableGroup(g));
@@ -6777,7 +7030,7 @@ export const RunnerCanvas: React.FC<RunnerCanvasProps> = React.memo(({
         lazyCompiledDirty = true;
         return true;
       }
-      if (!isPraia && !isInferno && lazyFavelaIdx < NUM_FAVELA_PAIRS) {
+      if (!isPraia && !isInferno && !isBrasil && lazyFavelaIdx < NUM_FAVELA_PAIRS) {
         const tailZ = favelaPairs[favelaPairs.length - 1]?.z ?? 12.0;
         const z = tailZ - FAVELA_STEP_Z;
         const leftFavela = buildHillsideFavelaCluster(lazyFavelaIdx * 2, 'left', maxAniso);
@@ -6813,6 +7066,11 @@ export const RunnerCanvas: React.FC<RunnerCanvasProps> = React.memo(({
 
     function tick() {
       if (isDisposed) return;
+      if (brasilCfg) {
+        const brPhase = phaseRef.current;
+        if (brPhase === 'playing') brasilAmbience.start(brasilCfg.ambience);
+        else if (brPhase !== 'paused') brasilAmbience.stop();
+      }
       if (isContextLost) {
         frameId = requestAnimationFrame(tick);
         return;
@@ -7107,6 +7365,9 @@ export const RunnerCanvas: React.FC<RunnerCanvasProps> = React.memo(({
         atmosGroup.visible = false;
         exhaustInstanced.visible = false;
         waterSplashInstanced.visible = false;
+        mudSplashInstanced.visible = false;
+        cameraLizardRig.visible = false;
+        macawGroup.visible = false;
         carameloWarnRig.root.visible = false;
         dangerGroundStrip.root.visible = false;
         brawlFinaleRig.root.visible = false;
@@ -7161,7 +7422,7 @@ export const RunnerCanvas: React.FC<RunnerCanvasProps> = React.memo(({
 
         // Mantém carros parados estaticamente lá embaixo na avenida enquanto a câmera aponta estaticamente para o Cristo Redentor!
         sound.stopProceduralBikeEngine();
-        if (!menuParkedCarsSeeded || trafficPool.some((v) => v.inUse && v.speedMs > 0)) {
+        if (!isBrasil && (!menuParkedCarsSeeded || trafficPool.some((v) => v.inUse && v.speedMs > 0))) {
           seedStaticMenuParkedCars();
         }
         for (let i = 0; i < trafficPool.length; i++) {
@@ -7812,6 +8073,10 @@ export const RunnerCanvas: React.FC<RunnerCanvasProps> = React.memo(({
             if (magnetBuffTimer <= 0) {
               activeMagnetMaxDuration = MAGNET_BUFF_DURATION;
             }
+            if (brasilSlowTimer > 0) {
+              brasilSlowTimer = Math.max(0, brasilSlowTimer - simDt);
+              if (brasilSlowTimer <= 0) brasilSlowFactor = 1.0;
+            }
             if (immunityPowerTimer > 0 && isActivelyRunning && !isIntroCutscene && specialEndSequence === 'none') {
               const prevImm = immunityPowerTimer;
               immunityPowerTimer = Math.max(0, immunityPowerTimer - simDt);
@@ -8161,10 +8426,12 @@ export const RunnerCanvas: React.FC<RunnerCanvasProps> = React.memo(({
                 ? 0.65
                 : 1.0;
             const heliSpeedMult = isHeliCarryingNow ? 1.42 : 1.0;
+            const brasilTerrainSpeedMult = brasilSlowTimer > 0 ? brasilSlowFactor : 1.0;
             effectiveGroundSpeed =
               (playerState.speed + grauSpeedBonus + meatSpeedBonus + endgameSpeedBonus) *
               brawlBrakeFactor *
-              heliSpeedMult;
+              heliSpeedMult *
+              brasilTerrainSpeedMult;
             const moveZ = effectiveGroundSpeed * simDt;
 
             // Movimento 1:1 cravado no asfalto e na calçada (15.0m exatos por tile da rua e 8.333m da calçada!)
@@ -9005,6 +9272,77 @@ export const RunnerCanvas: React.FC<RunnerCanvasProps> = React.memo(({
               magnetAuraGroup.visible = false;
             }
 
+            // BRASIL WORLD: obstáculos, veículos, animais e eventos especiais do mapa regional
+            if (brasilWorld && inspectedId === null) {
+              const canHitBr = !inBrawlFinale && !isPlayerPowerProtected && !devGodModeRef.current;
+              const brEvents = brasilWorld.update(simDt, moveZ, playerState, elapsed, canHitBr);
+              for (let bi = 0; bi < brEvents.length; bi++) {
+                const be = brEvents[bi];
+                if (be.type === 'hit') {
+                  vehicleHitsTaken += 1;
+                  damageScreenFlashNonce += 1;
+                  const nextHpBr = be.fatal ? 0 : Math.max(0, playerState.hp - be.dmg);
+                  if (nextHpBr <= 0) {
+                    if (tryConsumeAutoRevive()) continue;
+                    playerState = { ...playerState, hp: 0 };
+                    specialEndSequence = isMotoMode ? 'motoboy_backfall' : 'caramelo_flop';
+                    specialEndClock = 0;
+                    specialEndReason = be.reason;
+                    cameraTrauma = 1.25;
+                    clearBikeParticles();
+                    if (isMotoMode) sound.playMotoboyFunnyScream();
+                    else sound.playCarameloComicalDefeat();
+                    sound.setGameOverMuffledVolume();
+                    emitHud(true);
+                    break;
+                  } else {
+                    riderDamageFlashTimer = 0.72;
+                    triggerSequentialComboBreak();
+                    playerState = { ...playerState, hp: nextHpBr, combo: 1, invulnerableTimer: 1.5 };
+                    cameraTrauma = Math.max(cameraTrauma, 0.7);
+                    sound.playStumble();
+                    emitHud(true);
+                  }
+                } else if (be.type === 'splash') {
+                  emitDirectionalWaterSplash(playerState.x, 0.45, -0.4, effectiveGroundSpeed * 0.4, 0, 12);
+                  sound.playSplash();
+                  cameraTrauma = Math.max(cameraTrauma, 0.28);
+                  onWaterJetSplashRef.current?.(0.6 * be.intensity);
+                  if (be.intensity >= 1.1) {
+                    mudSplashBurstTimer = 1.4;
+                    carameloMudLevel = Math.min(0.92, carameloMudLevel + 0.26);
+                    emitMudClump(playerState.x, 0.2, 0.35, effectiveGroundSpeed, steerVelocityX, 14);
+                  } else {
+                    carameloMudLevel = Math.max(mapId === 'amazonia' ? 0.14 : 0, carameloMudLevel - 0.16);
+                  }
+                } else if (be.type === 'bonus') {
+                  playerState = { ...playerState, score: playerState.score + be.score };
+                  triggerCustomColorBurst(playerState.x, 1.4, 0, 0xfde047, 0x22c55e, 12);
+                  emitHud(true);
+                } else if (be.type === 'sfx') {
+                  brasilAmbience.sfx(be.name, be.pan ?? 0, be.gain ?? 1);
+                } else if (be.type === 'trauma') {
+                  cameraTrauma = Math.max(cameraTrauma, be.amount);
+                } else if (be.type === 'bounce') {
+                  if (isMotoMode) sound.playMotoJumpSfx();
+                  else sound.playWhoosh();
+                  triggerCustomColorBurst(playerState.x, 0.55, 0, be.color ?? 0xf6eed6, 0xfde047, 10);
+                  cameraTrauma = Math.max(cameraTrauma, 0.16);
+                } else if (be.type === 'slow') {
+                  brasilSlowFactor = Math.min(brasilSlowFactor, be.factor);
+                  brasilSlowTimer = Math.max(brasilSlowTimer, be.duration);
+                  if (be.factor <= 0.78) {
+                    mudSplashBurstTimer = Math.max(mudSplashBurstTimer, 1.65);
+                    carameloMudLevel = Math.min(0.92, carameloMudLevel + 0.28);
+                  }
+                } else if (be.type === 'knock') {
+                  triggerCustomColorBurst(be.x, be.y, be.z, be.color ?? 0xf59e0b, 0xffffff, 10);
+                } else if (be.type === 'leaf_ambush') {
+                  triggerLeafAmbushWithLizard(be.intensity);
+                }
+              }
+            }
+
             // Spawn, Animação e Colisão das Tampas de Bueiro Explosivas (! Vermelho -> Tampa Voa -> Jato de Água Cinematográfico!)
             if (playerState.invulnerableTimer > 0) {
               playerState.invulnerableTimer = Math.max(0, playerState.invulnerableTimer - simDt);
@@ -9012,7 +9350,7 @@ export const RunnerCanvas: React.FC<RunnerCanvasProps> = React.memo(({
 
             manholeSpawnTimer -= simDt;
             if (manholeSpawnTimer <= 0) {
-              spawnStreetManholeHazard();
+              if (!isBrasil) spawnStreetManholeHazard();
               const diffInterval =
                 difficultyRef.current === 'extreme'
                   ? 3.2
@@ -9259,13 +9597,43 @@ export const RunnerCanvas: React.FC<RunnerCanvasProps> = React.memo(({
             }
 
             updateWaterSplashParticles(simDt);
+            updateMudSplashParticles(simDt);
+            if (mudSplashBurstTimer > 0) {
+              mudSplashBurstTimer = Math.max(0, mudSplashBurstTimer - simDt);
+            }
+            const isOnAmazonMud = mapId === 'amazonia' || mapId === 'pantanal';
+            if (isActivelyRunning && inspectedId === null) {
+              if (mapId === 'amazonia') {
+                carameloMudLevel = Math.min(0.86, carameloMudLevel + simDt * 0.045);
+              } else if (mudSplashBurstTimer <= 0) {
+                carameloMudLevel = Math.max(0, carameloMudLevel - simDt * 0.05);
+              }
+              const motoXNow = isMotoMode ? playerState.x : aiMotoX;
+              const motoYNow = isMotoMode ? playerState.y : 0;
+              if (motoYNow <= 0.06 && (isOnAmazonMud || mudSplashBurstTimer > 0)) {
+                const mudRate = mudSplashBurstTimer > 0 ? 44 : mapId === 'amazonia' ? 18 : 0;
+                if (mudRate > 0) {
+                  mudEmitAcc += mudRate * simDt;
+                  while (mudEmitAcc >= 1) {
+                    mudEmitAcc -= 1;
+                    emitMudClump(motoXNow + (Math.random() - 0.5) * 0.12, 0.16, 0.68, effectiveGroundSpeed, steerVelocityX, 1);
+                    if (Math.random() < 0.35) {
+                      emitMudClump(motoXNow + (Math.random() - 0.5) * 0.12, 0.14, -0.45, effectiveGroundSpeed * 0.7, steerVelocityX, 1);
+                    }
+                  }
+                }
+              }
+            }
+            leadCaramelo?.setMudLevel?.(carameloMudLevel);
+            mudSplashInstanced.visible = inspectedId === null;
             updateGroundFireScorches(simDt, moveZ, elapsed);
 
             // Spawn e Simulação dos Veículos na CONTRAMÃO: respeita a pausa da cutscene e o intervalo de fôlego inicial em TODOS os modos
             if (!isIntroCutscene) {
               trafficSpawnTimer -= simDt;
               if (trafficSpawnTimer <= 0) {
-                spawnOncomingTrafficWave();
+                if (isBrasil) trafficSpawnTimer = 9999;
+                else spawnOncomingTrafficWave();
               }
             }
 
@@ -11717,6 +12085,129 @@ export const RunnerCanvas: React.FC<RunnerCanvasProps> = React.memo(({
         }
       }
 
+      // Araras 3D cinematográficas na cutscene do Caramelo e voando na Amazônia / Praias
+      if (macawInstances.length > 0 && inspectedId === null) {
+        for (let mi = 0; mi < macawInstances.length; mi++) macawInstances[mi].update(dt);
+        if (isIntroCutscene && activePhase === 'playing') {
+          macawGroup.visible = true;
+          const ip = THREE.MathUtils.clamp(introCutsceneClock / INTRO_CUTSCENE_DURATION, 0, 1);
+          if (!introMacawCryPlayed && ip > 0.12) {
+            introMacawCryPlayed = true;
+            brasilAmbience.sfx('parrot', -0.25, 0.9);
+          }
+          for (let mi = 0; mi < macawInstances.length; mi++) {
+            const inst = macawInstances[mi];
+            const t = THREE.MathUtils.clamp((ip - mi * 0.08) / 0.88, 0, 1);
+            const side = mi === 0 ? 1 : -1;
+            const mx = THREE.MathUtils.lerp(-5.8 * side, 5.4 * side, t) + Math.sin(t * Math.PI * 1.4) * 1.2 * side;
+            const my = 1.65 + Math.sin(t * Math.PI) * 1.55 + mi * 0.48;
+            const mz = THREE.MathUtils.lerp(-4.8, 1.4, t) - Math.sin(t * Math.PI) * 2.2;
+            inst.root.position.set(mx, my, mz);
+            inst.root.rotation.set(
+              -0.14 * Math.cos(t * Math.PI),
+              side > 0 ? Math.PI * 0.36 : -Math.PI * 0.36,
+              side * -0.26 * Math.sin(t * Math.PI),
+            );
+          }
+        } else if (isActivelyRunning && (isPraia || mapId === 'amazonia' || mapId === 'floripa' || mapId === 'pantanal')) {
+          if (!beachMacawFlybyActive) {
+            beachMacawNextTimer -= simDt;
+            if (beachMacawNextTimer <= 0) {
+              beachMacawFlybyActive = true;
+              beachMacawFlybyClock = 0;
+              beachMacawFlybyDir = Math.random() < 0.5 ? 1 : -1;
+              beachMacawNextTimer = mapId === 'amazonia' ? 11 + Math.random() * 8 : 14 + Math.random() * 10;
+              brasilAmbience.sfx('parrot', -beachMacawFlybyDir * 0.35, 0.75);
+            }
+          }
+          if (beachMacawFlybyActive) {
+            macawGroup.visible = true;
+            beachMacawFlybyClock += dt;
+            const k = beachMacawFlybyClock / 4.2;
+            for (let mi = 0; mi < macawInstances.length; mi++) {
+              const inst = macawInstances[mi];
+              const t = THREE.MathUtils.clamp(k - mi * 0.08, 0, 1);
+              const mx = beachMacawFlybyDir * THREE.MathUtils.lerp(-18, 18, t);
+              const my = (mapId === 'amazonia' ? 4.8 : 6.4) + Math.sin(t * Math.PI) * 1.8 + mi * 0.75;
+              const mz = THREE.MathUtils.lerp(-22, -9, t) - mi * 1.8;
+              inst.root.position.set(mx, my, mz);
+              inst.root.rotation.set(0.06, beachMacawFlybyDir > 0 ? Math.PI * 0.42 : -Math.PI * 0.42, -beachMacawFlybyDir * 0.22);
+            }
+            if (k >= 1.12) {
+              beachMacawFlybyActive = false;
+              macawGroup.visible = false;
+            }
+          } else {
+            macawGroup.visible = false;
+          }
+        } else {
+          macawGroup.visible = false;
+        }
+      } else {
+        macawGroup.visible = false;
+      }
+
+      // Lagarto 3D cômico andando na câmera com barriga virada para os espectadores e pulando para o mato!
+      if (lizardAmbushActive && cameraLizardAnim && inspectedId === null && specialEndSequence === 'none') {
+        lizardAmbushClock += dt;
+        cameraLizardAnim.update(dt);
+        cameraLizardRig.visible = true;
+
+        if (lizardAmbushClock < 1.35) {
+          if (lizardPhaseClip !== 'walk') {
+            lizardPhaseClip = 'walk';
+            cameraLizardAnim.playClip('walk', { timeScale: 1.4, fade: 0.08 });
+          }
+          const k = lizardAmbushClock / 1.35;
+          const easeK = 1 - Math.pow(1 - k, 2.2);
+          const lx = THREE.MathUtils.lerp(-lizardExitDir * 0.78, 0.0, easeK);
+          const ly = THREE.MathUtils.lerp(-0.42, -0.06, easeK) + Math.abs(Math.sin(lizardAmbushClock * 11)) * 0.035;
+          const lz = THREE.MathUtils.lerp(-1.54, -1.36, easeK);
+          cameraLizardRig.position.set(lx, ly, lz);
+          // -PI/2 em X deixa a BARRIGA do lagarto virada para +Z (espectadores!)
+          cameraLizardRig.rotation.set(
+            -Math.PI / 2 + 0.14,
+            Math.sin(lizardAmbushClock * 7.5) * 0.14,
+            lizardExitDir * 0.42 + Math.sin(lizardAmbushClock * 10) * 0.08,
+          );
+        } else if (lizardAmbushClock < 2.38) {
+          if (lizardPhaseClip !== 'idle') {
+            lizardPhaseClip = 'idle';
+            cameraLizardAnim.playClip('idle', { timeScale: 1.15, fade: 0.14 });
+          }
+          const tLook = lizardAmbushClock - 1.35;
+          cameraLizardRig.position.set(Math.sin(tLook * 4.5) * 0.025, -0.05 + Math.sin(tLook * 3.2) * 0.02, -1.34);
+          cameraLizardRig.rotation.set(
+            -Math.PI / 2 + 0.24 + Math.sin(tLook * 6.0) * 0.10,
+            Math.sin(tLook * 5.2) * 0.26,
+            Math.sin(tLook * 4.2) * 0.22,
+          );
+        } else if (lizardAmbushClock < LIZARD_SHOW_DURATION) {
+          if (lizardPhaseClip !== 'atac') {
+            lizardPhaseClip = 'atac';
+            cameraLizardAnim.playClip('atac', { timeScale: 1.55, fade: 0.08 });
+            brasilAmbience.sfx('chirp', lizardExitDir * 0.4, 0.5);
+          }
+          const kj = (lizardAmbushClock - 2.38) / (LIZARD_SHOW_DURATION - 2.38);
+          const easeJ = kj * kj;
+          const lx = lizardExitDir * 1.65 * easeJ;
+          const ly = -0.05 + Math.sin(kj * Math.PI) * 0.42 - easeJ * 0.62;
+          const lz = -1.34 - easeJ * 1.9;
+          cameraLizardRig.position.set(lx, ly, lz);
+          cameraLizardRig.rotation.set(
+            -Math.PI / 2 - kj * 0.85,
+            lizardExitDir * 0.65,
+            lizardExitDir * (-0.55 - kj * 0.6),
+          );
+        } else {
+          lizardAmbushActive = false;
+          lizardPhaseClip = '';
+          cameraLizardRig.visible = false;
+        }
+      } else if (!lizardAmbushActive) {
+        cameraLizardRig.visible = false;
+      }
+
       // Unified Automatic LOD (LOD0/LOD1/LOD2), Distance Culling, Frustum Culling (Menu) & Camera-Direction Culling (Intro Cutscene)
       const isInspectingCatalog = inspectedId !== null;
       const menuCameraMoved =
@@ -12914,6 +13405,9 @@ export const RunnerCanvas: React.FC<RunnerCanvasProps> = React.memo(({
         }
       }
 
+      if (brasilCfg && brasilCfg.road !== 'asphalt') {
+        for (let si = 0; si < streetMotionRows.length; si++) streetMotionRows[si].visible = false;
+      }
       streetMotionInstancer.sync(streetMotionRows);
       whiteBoneInstancer.sync(whiteBonePool);
       cashCoinInstancer.sync(cashStackPool);
@@ -12997,6 +13491,11 @@ export const RunnerCanvas: React.FC<RunnerCanvasProps> = React.memo(({
 
     return () => {
       isDisposed = true;
+      if (brasilWorld) {
+        brasilAmbience.stop();
+        brasilWorld.dispose();
+      }
+      oldCloudLayer?.dispose();
       if (lensFlareLayerRef.current) {
         lensFlareLayerRef.current.style.display = 'none';
       }
@@ -13110,6 +13609,17 @@ export const RunnerCanvas: React.FC<RunnerCanvasProps> = React.memo(({
       exhaustInstanced.dispose();
       exhaustGeo.dispose();
       exhaustMat.dispose();
+      mudSplashInstanced.dispose();
+      mudSplashGeo.dispose();
+      mudSplashMat.dispose();
+      if (leafSplashTimeoutId) {
+        window.clearTimeout(leafSplashTimeoutId);
+        leafSplashTimeoutId = 0;
+      }
+      patchTransientFxState({ leafSplash: null });
+      cameraLizardAnim?.dispose();
+      macawInstances.forEach((m) => m.dispose());
+      scene.remove(camera);
       cashBurstInstanced.dispose();
       cashBurstGeo.dispose();
       cashBurstMat.dispose();

@@ -20,7 +20,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   isOpen,
   onClose,
   onSuccess,
-  initialTab = 'register',
+  initialTab = 'guest',
   requireAccount = false,
 }) => {
   const { tr } = useI18n();
@@ -191,9 +191,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             {tr('PORTAL DO CARAMELO')}
           </h3>
           <p className="text-xs sm:text-[13px] text-amber-100/95 max-w-sm font-semibold mt-1 cartoon-text-outline">
-            {requireAccount
-              ? tr('Cadastre-se ou entre na sua conta para jogar e ganhar OssoCoins!')
-              : tr('Conecte sua conta para salvar recordes, skins, troféus e dominar o ranking!')}
+            {tr('Jogue agora sem cadastro como Convidado, ou conecte sua conta para salvar recordes e skins!')}
           </p>
         </div>
 
@@ -207,7 +205,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 activeTab === 'guest' ? 'cartoon-btn-gold text-[#3d2002] shadow-md' : 'text-amber-100/80 hover:text-white hover:bg-white/5'
               }`}
             >
-              <span>{tr('🐕 Sem Dono')}</span>
+              <span>{tr('🐕 Convidado')}</span>
             </button>
           )}
           <button
@@ -277,7 +275,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <SteelRivet className="top-1.5 left-2 w-1.5 h-1.5" />
               <SteelRivet className="top-1.5 right-2 w-1.5 h-1.5" />
               <span className="text-xl group-hover:scale-125 transition-transform">🐕</span>
-              <span>{tr('JOGAR COMO VIRA-LATA SEM DONO')}</span>
+              <span>{tr('ENTRAR COMO CONVIDADO (SEM CADASTRO)')}</span>
             </button>
 
             {/* Social Logins */}
@@ -382,6 +380,17 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <span>{tr('ENTRAR NA MATILHA')}</span>
               <ArrowRight className="w-4 h-4" />
             </button>
+
+            {!requireAccount && (
+              <button
+                type="button"
+                onClick={handleGuestLogin}
+                className="w-full py-2.5 cartoon-btn-steel text-amber-100 font-black rounded-xl shadow transition-all flex items-center justify-center gap-2 cursor-pointer text-xs hover:brightness-110 active:scale-95"
+              >
+                <span>🐕</span>
+                <span>{tr('JOGAR SEM CADASTRAR (ENTRAR COMO CONVIDADO)')}</span>
+              </button>
+            )}
           </form>
         )}
 
@@ -442,6 +451,17 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <span>{tr('CRIAR CONTA & JOGAR')}</span>
               <ArrowRight className="w-4 h-4" />
             </button>
+
+            {!requireAccount && (
+              <button
+                type="button"
+                onClick={handleGuestLogin}
+                className="w-full py-2.5 cartoon-btn-steel text-amber-100 font-black rounded-xl shadow transition-all flex items-center justify-center gap-2 cursor-pointer text-xs hover:brightness-110 active:scale-95"
+              >
+                <span>🐕</span>
+                <span>{tr('JOGAR SEM CADASTRAR (ENTRAR COMO CONVIDADO)')}</span>
+              </button>
+            )}
           </form>
         )}
       </div>

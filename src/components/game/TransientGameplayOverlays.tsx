@@ -55,6 +55,27 @@ const INFERNO_EMBERS = [
   { l: '91%', t: '88%', s: 8, d: '110ms' },
 ] as const;
 
+const LENS_JUNGLE_LEAVES = [
+  { l: '6%', t: '10%', s: 1.25, rot: -28, d: '0ms', c: '#22c55e', vein: '#14532d' },
+  { l: '78%', t: '8%', s: 1.35, rot: 36, d: '60ms', c: '#16a34a', vein: '#052e16' },
+  { l: '14%', t: '62%', s: 1.15, rot: -52, d: '90ms', c: '#4ade80', vein: '#166534' },
+  { l: '82%', t: '58%', s: 1.3, rot: 48, d: '120ms', c: '#15803d', vein: '#052e16' },
+  { l: '42%', t: '14%', s: 0.95, rot: 14, d: '40ms', c: '#22c55e', vein: '#14532d' },
+  { l: '64%', t: '76%', s: 1.1, rot: -20, d: '150ms', c: '#16a34a', vein: '#14532d' },
+  { l: '26%', t: '30%', s: 0.85, rot: 62, d: '80ms', c: '#4ade80', vein: '#166534' },
+  { l: '72%', t: '34%', s: 0.9, rot: -42, d: '110ms', c: '#22c55e', vein: '#052e16' },
+  { l: '8%', t: '80%', s: 1.2, rot: 22, d: '140ms', c: '#15803d', vein: '#052e16' },
+  { l: '52%', t: '82%', s: 1.0, rot: -65, d: '170ms', c: '#22c55e', vein: '#14532d' },
+] as const;
+
+const LENS_MUD_FLECKS = [
+  { l: '18%', t: '22%', w: 22, h: 16, d: '40ms' },
+  { l: '74%', t: '26%', w: 26, h: 18, d: '80ms' },
+  { l: '32%', t: '72%', w: 20, h: 14, d: '120ms' },
+  { l: '68%', t: '66%', w: 24, h: 17, d: '60ms' },
+  { l: '48%', t: '18%', w: 18, h: 13, d: '100ms' },
+] as const;
+
 export const TransientGameplayOverlays = React.memo(function TransientGameplayOverlays({
   active3DMapId,
   difficulty,
@@ -67,6 +88,7 @@ export const TransientGameplayOverlays = React.memo(function TransientGameplayOv
   const {
     vehiclePassBlur,
     lensSplash,
+    leafSplash,
     redDamageFlash,
     soulLiberatedBadge,
     blueHitFlash,
@@ -293,6 +315,74 @@ export const TransientGameplayOverlays = React.memo(function TransientGameplayOv
               })}
             </>
           )}
+        </div>
+      )}
+
+      {leafSplash && (
+        <div
+          key={`leaf-${leafSplash.id}`}
+          className="fixed inset-0 pointer-events-none z-[17] overflow-hidden"
+          aria-hidden="true"
+          style={{ contain: 'layout style paint' }}
+        >
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'radial-gradient(circle at 50% 50%, rgba(22,101,52,0.04) 22%, rgba(20,83,45,0.28) 78%, rgba(5,46,22,0.52) 100%)',
+              animation: 'lensWaterScreenTint 3.4s ease-out forwards',
+            }}
+          />
+          {LENS_MUD_FLECKS.map((mf, idx) => (
+            <div
+              key={`mf-${idx}`}
+              className="absolute rounded-full border-2 border-[#120b05]/90"
+              style={{
+                left: mf.l,
+                top: mf.t,
+                width: `${mf.w}px`,
+                height: `${mf.h}px`,
+                background: 'radial-gradient(circle at 35% 30%, #784f2a 0%, #4b2e16 70%, #2c1a0b 100%)',
+                animation: `lensDropletSlideFade 3.2s ease-out ${mf.d} forwards`,
+              }}
+            />
+          ))}
+          {LENS_JUNGLE_LEAVES.map((lf, idx) => (
+            <div
+              key={`lf-${idx}`}
+              className="absolute"
+              style={{
+                left: lf.l,
+                top: lf.t,
+                transform: `rotate(${lf.rot}deg) scale(${(lf.s * (0.85 + leafSplash.intensity * 0.25)).toFixed(2)})`,
+              }}
+            >
+              <svg
+                width="82"
+                height="56"
+                viewBox="0 0 82 56"
+                style={{
+                  filter: 'drop-shadow(0 3px 4px rgba(0,0,0,0.45))',
+                  animation: `lensDropletSlideFade 3.35s ease-out ${lf.d} forwards`,
+                }}
+              >
+                <path
+                  d="M6,28 C18,6 54,4 76,28 C54,52 18,50 6,28 Z"
+                  fill={lf.c}
+                  stroke="#0b0a0e"
+                  strokeWidth="3.5"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M8,28 Q42,26 73,28 M26,27 L34,15 M38,27 L48,14 M50,27 L59,18 M28,28 L37,41 M42,28 L52,42"
+                  fill="none"
+                  stroke={lf.vein}
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </div>
+          ))}
         </div>
       )}
     </>

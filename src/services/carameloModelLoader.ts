@@ -321,6 +321,7 @@ export interface CarameloInstance {
   ) => void;
   setDefeatPose: (factor01: number) => void;
   setSadSitPose: (factor01: number) => void;
+  setMudLevel?: (level01: number) => void;
   triggerLandingDip: (strength?: number) => void;
   update: (
     dt: number,
@@ -1034,6 +1035,7 @@ export async function createCarameloInstance(
           : new THREE.Color(0x000000),
         emissiveIntensity: isCyber ? 0.28 : isDiaboAbissal ? 0.22 : isDiabo ? 0.18 : isOuro ? 0.22 : isFbxDog ? 0.42 : 0.0,
       });
+      mudColorEntries.push({ mat: toonMat, base: resolvedToonColor.clone() });
 
       // Animação de bater de asas fluida e calculada (Caramelo Diabo)
       // O dorso e a coluna do cachorro são rigorosamente preservados via peso zero de isolamento!
@@ -2010,6 +2012,20 @@ export async function createCarameloInstance(
   };
 
   let sadSitFactor = 0;
+  const mudColorEntries: Array<{ mat: THREE.MeshToonMaterial; base: THREE.Color }> = [];
+  const _mudCoatColor = new THREE.Color(0x5c3c1e);
+  let lastMudLevel = -1;
+  const setMudLevel = (level01: number) => {
+    const clamped = THREE.MathUtils.clamp(level01, 0, 1);
+    if (Math.abs(clamped - lastMudLevel) < 0.015) return;
+    lastMudLevel = clamped;
+    const blend = clamped * 0.44; // sujeira de barro suave preservando a pelagem/skin do Caramelo
+    for (let i = 0; i < mudColorEntries.length; i++) {
+      const e = mudColorEntries[i];
+      e.mat.color.copy(e.base).lerp(_mudCoatColor, blend);
+    }
+  };
+
   const setSadSitPose = (factor01: number) => {
     sadSitFactor = THREE.MathUtils.clamp(factor01, 0, 1);
   };
@@ -4498,6 +4514,7 @@ export async function createCarameloInstance(
     setEyeLaserState,
     setDefeatPose,
     setSadSitPose,
+    setMudLevel,
     triggerLandingDip,
     update,
     dispose,
