@@ -1,0 +1,152 @@
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id                      String   @id @default(uuid())
+  nickname                String   @unique
+  email                   String   @unique
+  senha                   String   @default("caramelo123")
+  role                    String   @default("player")
+  status                  String   @default("Ativo")
+  ossoCoins               Int      @default(0)
+  hasInfiniteCoins        Boolean  @default(false)
+  skinEquipadaId          String   @default("skin-tradicional")
+  isGuest                 Boolean  @default(false)
+  ipOrigem                String?
+  maiorPontuacao          Int      @default(0)
+  motoqueirosMordidos     Int      @default(0)
+  chinelosDesviados       Int      @default(0)
+  distanciaKm             Float    @default(0)
+  conquistasDesbloqueadas Int      @default(0)
+  totalConquistas         Int      @default(15)
+  statusQuebrada          String   @default("Filhote de Calçada")
+  inventarioSkins         String   @db.Text
+  ultimoAcesso            DateTime @default(now())
+  criadoEm                DateTime @default(now())
+  profilePhotoUrl         String?  @db.LongText
+
+  @@index([status, maiorPontuacao])
+  @@index([criadoEm])
+}
+
+model Skin {
+  id                 String   @id
+  nome               String
+  raridade           String
+  precoMoedas        Int      @default(0)
+  precoReais         Float    @default(0)
+  isRealMoneyOnly    Boolean  @default(false)
+  emPromocao         Boolean  @default(false)
+  descontoPercentual Int?
+  imagemUrl          String   @db.Text
+  ativaLoja          Boolean  @default(true)
+  criadoEm           DateTime @default(now())
+}
+
+model AntiCheatLog {
+  id               String   @id @default(uuid())
+  playerId         String
+  nickname         String
+  scoreObtido      Int
+  duracaoSegundos  Int
+  motoboysMordidos Int
+  motivoSuspeita   String   @db.Text
+  status           String   @default("Suspeito")
+  ip               String
+  dataRegistro     DateTime @default(now())
+
+  @@index([playerId])
+  @@index([status, dataRegistro])
+}
+
+model Transaction {
+  id              String   @id @default(uuid())
+  playerId        String
+  nickname        String
+  itemComprado    String
+  tipoItem        String
+  itemId          String?
+  valorBrl        Float    @default(0)
+  valorOssoCoins  Int      @default(0)
+  metodo          String
+  status          String   @default("Pendente")
+  asaasPaymentId  String?  @unique
+  pixCopiaECola   String?  @db.Text
+  pixQrCodeBase64 String?  @db.MediumText
+  dataHora        DateTime @default(now())
+
+  @@index([playerId])
+  @@index([status, dataHora])
+}
+
+model GameOverImage {
+  id        String   @id @default(uuid())
+  url       String   @db.LongText
+  title     String?
+  isPinned  Boolean  @default(false)
+  criadoEm  DateTime @default(now())
+}
+
+model CoinPackage {
+  id           String   @id
+  tag          String
+  titulo       String
+  descricao    String   @db.Text
+  ossoCoins    Int
+  precoReais   Float
+  imagemUrl    String   @db.Text
+  tagClass     String   @default("bg-amber-400 text-stone-950")
+  ordem        Int      @default(0)
+  ativo        Boolean  @default(true)
+  atualizadoEm DateTime @updatedAt
+
+  @@index([ativo, ordem])
+}
+
+model EconomyConfig {
+  id               String   @id @default("default")
+  ossoCoinBrlValue Float    @default(0.002)
+  minCustomCoins   Int      @default(500)
+  atualizadoEm     DateTime @updatedAt
+}
+
+model AdCompany {
+  id            String   @id @default(uuid())
+  cnpj          String   @unique
+  companyName   String
+  contactName   String
+  email         String   @unique
+  phone         String   @default("")
+  passwordHash  String
+  creditBalance Float    @default(0)
+  criadoEm      DateTime @default(now())
+}
+
+model AdCampaign {
+  id           String   @id @default(uuid())
+  companyId    String
+  companyName  String
+  title        String
+  slogan       String
+  bannerUrl    String?  @db.LongText
+  primaryColor String   @default("#f59e0b")
+  textColor    String   @default("#1c1917")
+  dailyBudget  Float    @default(20)
+  totalBudget  Float    @default(100)
+  spentAmount  Float    @default(0)
+  impressions  Int      @default(0)
+  clicks       Int      @default(0)
+  status       String   @default("Ativa")
+  targetMode   String   @default("all")
+  criadoEm     DateTime @default(now())
+  atualizadoEm DateTime @updatedAt
+
+  @@index([companyId])
+  @@index([status])
+}

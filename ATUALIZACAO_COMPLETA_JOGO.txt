@@ -1,0 +1,649 @@
+================================================================================
+CARAMELO RUN 3D — REGISTRO MESTRE DE ATUALIZAÇÃO COMPLETA (TODOS OS 17 ITENS)
+Data da Atualização: 13/11/2026
+================================================================================
+
+1. GARAGEM — ANIMAÇÕES NATURAIS DOS CACHORROS & CARAMELO DE OURO
+- Todos os 10 cachorros da Garagem (incluindo os 2 novos modelos FBX: Caramelo Guardião e Caramelo Supremo) agora permanecem com as 4 patas 100% firmes no chão (sem deslizar e sem inclinar o palco inteiro).
+- Animações contínuas e naturais adicionadas em idle (tanto via rig 3D quanto via vertex shader procedural com trava de patas nos modelos FBX):
+  * Movimento natural do rabo balançando suavemente;
+  * Cabeça virando suavemente para a esquerda e direita;
+  * Movimentos naturais de respiração no peito e coluna;
+  * Pequenas movimentações de orelhas e piscar periódico dos olhos.
+- Caramelo de Ouro (caramelo_skin1): Brilho dourado mais intenso (emissive dourado imperial, reflexos suaves, aura luminosa e 12 partículas cintilantes orbitando suavemente).
+
+2. MODOS DE JOGO, PROGRESSÃO E JANELA EXPLICATIVA DE DESBLOQUEIO
+- Modo Fácil ('easy'): Configurado como modo inicial e principal por padrão.
+- Modo Hardcore / Extremo ('extreme'): Começa bloqueado com cadeado metálico 3D estilizado; desbloqueia após vencer o Modo Difícil.
+- Novo Modo Infinito ('infinite'): Começa bloqueado; desbloqueia somente após vencer o Modo Hardcore ('extreme'). Velocidade aumenta progressivamente sem limite, missões infinitas, OssoCoins infinitas na pista, livre escolha de qualquer mapa (Vila, Praia ou Inferno) e exibição de recorde.
+- Janela Modal Explicativa ('lockedModeModal'): Ao clicar em qualquer modo bloqueado (Hardcore ou Infinito), abre uma janela dedicada explicando exatamente o que o jogador precisa fazer para desbloqueá-lo, barra de progresso das etapas e botão rápido para ir jogar o modo necessário.
+
+3. OSSOCOINS — MOEDAS 3D NA PISTA, MENUS E LOJAS
+- Substituição completa das antigas notas de dinheiro e dos antigos ícones/emojis de ossos (🦴) pelas novas moedas 3D OssoCoins (10 Bronze, 50 Ouro, 100 Prata e Lote 200).
+- Na pista: Moedas 3D cilíndricas cartoon com osso em alto-relevo, bordas pretas suaves, brilho metálico, rotação contínua e efeitos de coleta.
+- Nos menus e lojas (incluindo os pacotes PIX Inicial, Pro e Ostentação em SkinStorePage.tsx e o banner de perfil em HomePage.tsx): 100% padronizados com as moedas 3D OssoCoins reais.
+
+4. INTERFACE PREMIUM — HOME E MENU PRINCIPAL
+- Menu principal reformulado seguindo fielmente a arte de referência:
+  * Logo Caramelo Run flutuante em destaque com mascote de óculos pixelados e corrente dourada;
+  * Botão COMEÇAR grande, chanfrado e chamativo;
+  * Botões MODO MOTO e MODO CARAMELO chanfrados lado a lado;
+  * Barra unificada de 5 dificuldades (Fácil, Médio, Difícil, Extremo, Infinito);
+  * 4 Cartões Inferiores (GARAGEM, CARAMELOS, GALERIA, CONFIGURAÇÕES) com moldura chanfrada octogonal dourada/bronze, silhueta da favela/cidade ao fundo dentro de cada card, ícones grandes 3D e subtítulos sem truncamento ("20 Motos • Motoboys", "10 Skins 3D", "De artes e coleções", "Ajustes do jogo").
+
+5. ÍCONES, ESTRELAS E ELEMENTOS GRÁFICOS PERSONALIZADOS (ZERO EMOJIS GENÉRICOS)
+- Emojis genéricos do sistema substituídos por ilustrações SVG cartoon 3D desenhadas com contornos escuros, volume, sombras e brilho (estrelas 3D da barra de dificuldade, caveira vermelha cartoon, cadeados metálicos dourados, símbolo infinito neon, moto esportiva 3D, carro/mascote 3D, troféus e coroas).
+
+6. TROFÉUS E SISTEMA DE 8 PATENTES OFICIAIS
+- Os 8 novos emblemas de patentes tridimensionais com ícone de pata integrado foram extraídos em alta resolução para /public/images/ranks/rank_0.png até rank_7.png e integrados em todo o sistema de ranking:
+  1. Iniciante — Aço Azulado (rank_0.png)
+  2. Bronze — Bronze Metálico (rank_1.png)
+  3. Prata — Prata Refinada (rank_2.png)
+  4. Ouro — Ouro com Detalhes Verdes (rank_3.png)
+  5. Platina — Roxo e Ametista (rank_4.png)
+  6. Diamante — Vermelho e Preto Raro (rank_5.png)
+  7. Mestre — Ouro Branco e Detalhes Celestiais (rank_6.png)
+  8. Lendário — Cristais Coloridos, Ouro e Energia Suprema (rank_7.png)
+
+7. ÁREA DE SKINS RARAS E CARAMELOS 3D
+- Na Loja de Caramelos (SkinStorePage.tsx) e na Home (HomePage.tsx):
+  * Vitrine em pódio destacando os 3 melhores/mais raros caramelos ligeiramente elevados acima dos demais elementos;
+  * Uso exclusivo das renderizações 3D reais da Garagem (substituindo a antiga imagem 2D /img/caramelo.jpeg);
+  * Exibição dos troféus de patente ao lado das imagens, com destaque especial ao 1º troféu (Iniciante Aço Azulado) e ao 8º/último troféu (Lendário Cristais & Ouro).
+
+8. MOTOS, MOTOBOYS E VITRINE DE MAPAS
+- Preservação integral dos 20 modelos de motos 3D e 5 motoboys na Garagem 3D com iluminação aprimorada.
+- Adicionada Vitrine Visual dos Mapas na Home (Vila & Quebrada Tropical, Orla de Copacabana 3D e destaque especial para o Modo Hardcore — Estrada do Inferno).
+
+9. CARAMELO DIABO — APRESENTAÇÃO ESPECIAL & TRANSIÇÃO DE CORTE CINEMATOGRÁFICA
+- Modal do Caramelo Diabo aprimorado com tema rubro abissal, chamas dinâmicas nas laterais e ícones SVG personalizados.
+- Ao clicar no botão "SIM, PROSSEGUIR", dispara uma transição cinematográfica com efeito de corte diagonal incandescente na tela ('extremeSlashTransition') antes de iniciar a corrida no Inferno.
+
+10. NPCs FANTASMAS (MODO HARDCORE / INFERNO)
+- Modelo 3D dos NPCs Fantasmas ('buildInfernoGhostCustomerGroup') aprimorado com manto espectral translúcido em camadas, auréola espiritual, 6 partículas/orbes fantasmagóricos orbitando suavemente e flutuação orgânica contínua sem movimentos bruscos.
+
+11. MÚSICAS DO MENU PRINCIPAL
+- Adicionadas as duas faixas oficiais em /public/sounds/menu/:
+  1. Aventura no Samba.mp3 (/sounds/menu/aventura_no_samba.mp3)
+  2. Samba de Aventura.mp3 (/sounds/menu/samba_de_aventura.mp3)
+- A primeira música inicia ao entrar no menu, toca até o fim e faz crossfade/transição suave (fade-out nos últimos 2.4s seguido de fade-in) para a segunda música em alternância contínua, sem cortes bruscos e sem sobrepor faixas.
+
+12. OTIMIZAÇÃO E DESEMPENHO (60 FPS)
+- Menu principal otimizado com congelamento do loop WebGL 3D quando em segundo plano, pré-aquecimento assíncrono dos modelos 3D e zero vazamento de memória.
+
+13. LIMPEZA E ORGANIZAÇÃO DO PROJETO & BANCO DE DADOS
+- Arquivos temporários removidos, banco de dados localStorage estruturado e sincronizado para OssoCoins, patentes, missões e desbloqueios de modos.
+
+14. PREPARAÇÃO PARA GITHUB E AI STUDIO
+- .gitignore verificado para garantir que nenhum modelo 3D (.glb/.fbx), textura (.png/.jpg) ou áudio (.mp3) seja bloqueado. Caminhos relativos padronizados em public/.
+
+15. DOCUMENTAÇÃO COMPLETA (.TXT)
+- Registro técnico atualizado tanto na raiz do projeto (ATUALIZACAO_COMPLETA_JOGO.txt) quanto em Downloads (Prompt_atualizacao_completa_jogo.txt).
+
+16. OTIMIZAÇÃO ANTI-CONGELAMENTO, GALOPE 8 FASES, AVIÃO CARTOON, LOGIN & RANKS
+- Áudio da Gameplay & Modo Caramelo (`src/services/soundEffects.ts`, `TropicalVilaRunner.tsx`):
+  * Corrigido desbloqueio síncrono de WebAudio no clique de partida (`warmUpWebAudio()`), sincronia de `playerPlayMode`, proteção `gameplayMusicEpoch` para não cancelar fade-ins ao entrar em `playing` e fallback automático para restrição de autoplay no navegador.
+- Animação Fluida de Galope em 8 Fases (`src/services/carameloModelLoader.ts`):
+  * Todos os Caramelos (rig skeletal, `caramelo_super` com capa e modelos estáticos/FBX via vertex shader) receberam ciclo de corrida de galope canino fluido com suspensão dupla, curvatura de coluna, flexão de patas e sincronização em velocidade de perseguição.
+- Ordem do Catálogo & Bordas Douradas para Skins Lendárias/Míticas:
+  * Skins Comuns e Especiais listadas na frente; skins Lendárias e Míticas (Ouro, Samurai, Fera Blindado, Cyber, Supremo Alfa, Diabo, Fênix Místico e Super Caramelo) posicionadas ao final do catálogo com bordas amarelas luminosas de destaque.
+- Avião Cartoon 3D (`src/game/builders.ts`):
+  * Recriado `buildCoastalBannerAirplane` com fuselagem torneada estilo cartoon, asas aerodinâmicas com diedro, cabine azul translúcida com piloto de óculos, polainas vermelhas, hélice com disco de movimento e contornos cel-shaded mantendo a faixa animada na praia.
+- Performance Sem Engasgos no Menu, Garagem e Modais (`RunnerCanvas.tsx`, `Garage3DShowroom.tsx`, `TropicalVilaRunner.tsx`):
+  * Carregamento progressivo dos cenários ao montar/trocar de modo (`favela`, `praia`, `inferno`), cache de texturas do estúdio 3D na Garagem, suspensão de render WebGL com modais abertos (`suspendRender`), remoção de `backdrop-blur-md` em telas cheias sobre WebGL, abertura retardada de miniaturas e `React.startTransition` nas trocas de dificuldade e mapa.
+- Login Integrado na Engrenagem & UI/UX do Portal (`TropicalVilaRunner.tsx`, `AuthModal.tsx`):
+  * Nova aba `CONTA` nas Configurações (engrenagem) com foto do perfil, saldo de OssoCoins, login/troca de conta pelo `AuthModal` estilizado no tema madeira & ouro e opção de sair da conta, com fallback local offline.
+- Ranks com Fotos Reais, Troféus ao Lado & Scroll Mouse Corrigido (`initialData.ts`, `storageService.ts`, `rankingSystem.ts`, `LeaderboardView.tsx`, `TropicalVilaRunner.tsx`, `src/index.css`, `src/App.tsx`):
+  * Substituídos avatares quadrados pixelados pelas fotos reais em `/profile_photos/...`, exibido contador de troféus (`🏆`) ao lado de cada foto no Pódio e na Tabela, e corrigido scroll de mouse (`overflow-x: clip`, `overscroll-contain` e `onWheel` horizontal na Garagem).
+- Galeria 3D Reorganizada (`GalleryModal.tsx`):
+  * Barra de progresso da coleção (%), filtro por status (`Todas`, `Desbloqueadas`, `Bloqueadas`) e contadores por categoria.
+
+17. MELHORIAS GERAIS DE GAMEPLAY, IA, ÔNIBUS DOUBLE DECKER, CORAÇÕES RÚSTICOS & REDESIGNS
+- Corações Rústicos de Vida & Quebra Unificada (`src/components/common/CartoonHeartHUD.tsx`, `TropicalVilaRunner.tsx`, `src/index.css`):
+  * Substituídos os corações simples por `CartoonHeartIcon`, maior, vermelho chanfrado, contorno escuro grosso (`#09090b`) sobre painel de fundo preto de alto contraste (`#09090b`), tanto para o jogador (Fácil, Médio, Difícil, Extremo, Infinito) quanto para a barra `MOTOBOY:` no Modo Caramelo.
+  * Adicionada animação rápida e visível de quebra/estilhaçamento (`heartShatterPop`, metades partidas inclinadas, raio/fissura e 4 fragmentos voadores) ao perder vida (jogador e motoboy).
+- IA Inteligente do Motoboy & Sistema Progressivo de Desequilíbrio na Calçada (`src/components/RunnerCanvas.tsx`, `src/services/motoModelLoader.ts`):
+  * Aumentada a distância natural de perseguição do Motoboy no Modo Caramelo (`-14.6m` a `-5.85m`), com antecipação preditiva de veículos (54m) e bueiros (26m) e suavização lateral sem guinadas bruscas artificiais.
+  * Mecânica física progressiva ao raspar na quina da calçada (`|x| >= 4.22m`): moto e piloto oscilam progressivamente (`aiCurbBarWobble` / `aiCurbTipRoll`) com faíscas e alerta na tela, com possibilidade de recuperação ao retornar para o centro da pista ou queda física lateral completa (`curb_fall`) que permite ao Caramelo alcançar e capturar o Motoboy.
+- Telas de Vitória e Derrota Limpas (`TropicalVilaRunner.tsx`):
+  * Removidas todas as fotos de fundo dos mapas e miniaturas das telas de Vitória, Derrota e Records, destacando tipografia cartoon, status da corrida, métricas e botões de ação/compartilhamento.
+- Novos Modelos de Ônibus Variados e Double Decker (`src/services/trafficVehicleLoader.ts`):
+  * Mantidos os ônibus GLB com vidro reflexivo aprimorado e adicionados 3 modelos estilizados com geometrias fundidas (Double Decker Azul & Preto inspirado no G8, Double Decker Expresso Vermelho com 3 eixos, e Executivo Rodoviário Amarelo Ouro), com janelas panorâmicas divididas por montantes escuros, reflexos diagonais nos vidros, letreiro LED, faróis com feixes no asfalto e caixas de colisão precisas.
+- Carregamento Progressivo das Imagens dos Caramelos & Novo Menu/Garagem (`public/images/caramelo_run_hero_logo.png`, `garage3dThumbnailRenderer.ts`, `TropicalVilaRunner.tsx`, `HomePage.tsx`):
+  * Integrada a logo oficial `CARAMELO RUN` no Menu Principal e na Home.
+  * Adicionado cache persistente WebP em `localStorage` (`getCachedCaramelo3DPortrait`) + fila progressiva orientada à janela visível horizontal da Garagem (selecionado + cards visíveis + pré-carregamento dos 3 próximos ao arrastar, com placeholder leve e transição suave).
+  * Reformulada a seleção de Caramelos na Garagem com barra superior comic destaque em ouro/vermelho/preto e cards com destaque claro do personagem selecionado para PC e mobile.
+
+18. OTIMIZAÇÃO MULTI-NAVEGADOR & PLAY STORE, HUD CARAMELO, REGRAS DE DANO & SISTEMA DE 10 ESTRELAS
+- Auto-Calibração Multi-Navegador & Dispositivos Móveis (`src/services/devicePerformance.ts`, `RunnerCanvas.tsx`, `vite.config.ts`, `public/sw.js`, `src/main.tsx`):
+  * Perfil único em sessão (`detectDevicePerformanceProfile`, `getSmartDefaultGraphicsPreset`, `resolveAdaptiveRenderConfig`) para Chromium, Safari/iOS WebKit, Firefox e Android WebView / Play Store TWA.
+  * Ajuste automático de `pixelRatio`, tamanho de sombra projetada, anisotropia, densidade de tráfego/partículas e escala dinâmica de FPS até mesmo quando selecionado o preset Ultra, com recuperação automática de perda de contexto WebGL (`webglcontextlost`/`webglcontextrestored`) e bundling em chunks (`three-vendor`, `react-ui`) + registro do Service Worker somente em produção.
+- Cutscenes Cinematográficas, Transição Hardcore Fluida & Efeito Cômico de Mão (`RunnerCanvas.tsx`, `motoboyModelLoader.ts`, `TropicalVilaRunner.tsx`):
+  * Arremesso de caixa de pizza com starburst cômico acoplado à mão (`comicHandThrowRig`) e rastro em voo; cutscenes iniciais expandidas em 3 fases dinâmicas; transição diagonal Hardcore em camadas GPU-composited iniciada via `requestAnimationFrame` antes do swap do mapa.
+- Novo HUD Mobile no Modo Caramelo & Corações Quebrando ao Meio (`CartoonHeartHUD.tsx`, `src/index.css`, `TropicalVilaRunner.tsx`, `RunnerCanvas.tsx`):
+  * Removidos o card `MOTOBOY:` e a pílula `⚡ GÁS` do topo; estamina movida para barra diagonal cinematográfica na parte inferior (`-skew-x-[20deg]`); vidas do Motoboy projetadas diretamente sobre a cabeça (`motoboyScreenPos`) com animação de coração rachando em duas metades caindo (`heart-split-left-fall`, `heart-split-right-fall`) em mordidas e batidas.
+  * Novas regras de dano no Modo Caramelo: colisão do Caramelo contra veículos desconta `-1` coração (Fácil/Infinito), `-3` (Médio) ou todos os corações (Difícil/Extremo); colisão do Motoboy IA com o tráfego desconta `-2` corações com respawn; cada mordida causa dano consistente de `1` coração.
+- Sistema de 10 Estrelas Amarelas por Modo & Limpeza de Rótulos (`TropicalVilaRunner.tsx`, `HomePage.tsx`, `SkinStorePage.tsx`, `PlayerProfileView.tsx`):
+  * Cada dificuldade (`FÁCIL`, `MÉDIO`, `DIFÍCIL`, `EXTREMO`, `INFINITO`) exibe até 10 estrelas amarelas (`0..10`), com painel animado na tela de Vitória e Derrota considerando entregas realizadas/pendentes, batidas e mordidas sofridas (`computeRunStarsEvaluation`).
+  * Removidos os selos de texto `"MODELO 3D REAL"`, `"3D REAL"` e `"MODELO 3D"` das telas Home, Loja de Skins e Perfil.
+
+19. CORAÇÕES FLUTUANTES DO MOTOBOY, ROTA DE FUGA C/ BANDEIRA, APAGÃO HARDCORE, ÔNIBUS DESTRUÍDOS & CARAMELO DIABO
+- Posicionamento Exato dos Corações Flutuantes sobre a Cabeça do Motoboy (`TropicalVilaRunner.tsx`, `RunnerCanvas.tsx`):
+  * Corrigida a conversão percentual (`x * 100%`, `y * 100%`) e a altura/projeção da cabeça (`effectiveProjAiZ`, `+2.28m`) com contorno de destaque (`blackBackdrop`), exibindo o coração rachando ao meio e diminuindo progressivamente a cada acerto ou colisão.
+- Barra Superior de Rota de Fuga com Bandeira Final no Modo Caramelo (`src/game/rules.ts`, `RunnerCanvas.tsx`, `TropicalVilaRunner.tsx`):
+  * Nova métrica `getCarameloEscapeGoalMeters` e barra superior responsiva com bandeira quadriculada em todas as dificuldades (`Fácil`, `Médio`, `Difícil`, `Extremo`/Hardcore e `Infinito`); se o Motoboy cruzar a bandeira antes de zerar as vidas, ele escapa e vence a partida (derrota do jogador).
+- Apagão Progressivo do Fim da Estrada no Modo Hardcore (`builders.ts`, `RunnerCanvas.tsx`):
+  * Adicionado `uBlackout` em `buildInfernoHorizonExitPortal` e escurecimento gradual no trecho final (`computeHardcoreEndBlackoutMix`): ao chegar ao final do percurso no Hardcore, a luz branca/dourada do fim da estrada oscila e se apaga junto com os postes e iluminação ambiente.
+- Ônibus do Hardcore 100% Cinza, Visivelmente Destruídos e em Chamas (`trafficVehicleLoader.ts`, `builders.ts`, `RunnerCanvas.tsx`):
+  * Aplicado `setCharredGrayscale(true)` a todos os ônibus no Hardcore (Double Deckers e Executivo + GLBs), com shader de cinza/fuligem e rachaduras, vidros escurecidos estilhaçados, inclinação de carcaça, ferragens retorcidas e chamas/fumaça posicionadas pelo lado externo da carroceria real (`visHw = hw / 0.84`, `visHl = hl / 0.86`).
+- Chamas Pequenas nas 4 Patas + Cauda & Baforada Cinematográfica (`carameloModelLoader.ts`, `RunnerCanvas.tsx`):
+  * Adicionadas pequenas chamas animadas em shader aditivo nas 4 patas (`LeftHandSite`, `RightHandSite`, `LeftFootSite`, `RightFootSite`) e na ponta/meio da cauda (`Tip` / `Tail1`) + fagulhas na cauda do `caramelo_diabo`.
+  * Reformulada a baforada de fogo com ancoragem dinâmica na boca (`headRig`), jato volumétrico turbulento em 3 camadas shaderizadas, anéis de choque, nuvens incandescentes/fuligem e faíscas velozes alongadas.
+
+20. FÍSICA DE FOGO NAS 4 PATAS + CAUDA, FOGO NO CHÃO/MOTOBOY, LIBERAÇÃO HARDCORE DO MODO CARAMELO, GRACE DE TRÁFEGO & JATO PRECISO
+- Fogo Envolvendo as 4 Patas e Cauda com Física Diagonal para Trás (`src/services/carameloModelLoader.ts`):
+  * Aprimorado o sistema de chamas do `caramelo_diabo` com envelopes shaderizados envolvendo os ossos e pontas das 4 patas (`diaboPawSheathGroups` + `diaboPawFlameGroups`) e cauda (`diaboTailSheathGroup`, `diaboTailMidFlameGroup`, `diaboTailTipFlameGroup`), com física de arrasto por membro que inclina e alonga as labaredas diagonalmente para trás (`+Z/+Y`) conforme a corrida, saltos e curvas.
+- Baforada Direcionada ao Chão com Fogo Residual + Queima Dinâmica do Motoboy (`carameloModelLoader.ts`, `motoboyModelLoader.ts`, `motoModelLoader.ts`, `RunnerCanvas.tsx`):
+  * `setFireBreathState` passou a receber `targetWorldPos` para mirar o jato exatamente contra o Motoboy em acertos ou diretamente no asfalto quando errar o alvo, ativando focos de chamas e marca de queimado no chão (`groundFirePool`) em ambos os modos.
+  * Adicionado shader de brasa (`uBurnIntensity`), pontos de fogo no corpo/capacete/jaqueta (`riderBurnRig`) e faíscas contínuas via `setBurning` / `setRiderBurning` sempre que o Motoboy é atingido pela baforada.
+- Desbloqueio Progressivo do Modo Caramelo nos Demais Modos (`src/game/rules.ts`, `src/game/rules.test.ts`, `TropicalVilaRunner.tsx`):
+  * Criados `isCarameloModeUnlockedForOtherModes` e `canUsePlayModeInDifficulty`: o Modo Caramelo permanece liberado dentro do Modo Hardcore, mas nos outros modos (`Fácil`, `Médio`, `Difícil` e `Infinito`) só desbloqueia após zerar o Hardcore tanto no Modo Motoboy quanto no Modo Caramelo, com progresso `0/2 -> 2/2`, cadeado explicativo e persistência.
+- Intervalo de Respiro Pós-Cutscene no Hardcore & Colisão Precisa em Jatos de Água/Lava (`src/game/rules.ts`, `RunnerCanvas.tsx`):
+  * Adicionado `getPostCutsceneTrafficGraceSeconds` (`2.45s` no Hardcore) e travamento do timer de spawn durante a cutscene + espera de tráfego após `-72m`, evitando carros surgindo imediatamente após a abertura no Inferno.
+  * Adicionado `isDirectManholeJetCollision` (`|dx| <= 0.44`, `|dz| <= 0.58`, `y < 1.32`) para que jatos de água e lava só atinjam o Motoboy ou o Caramelo ao passar bem em cima da coluna central do jato.
+
+21. NOVOS MOTOBOYS (MULHER & NOVO ALIENÍGENA), FOGO NAS PATAS DO DIABO EM IDLE, LIBERAÇÃO DO MODO CARAMELO VS DIABO, RASTRO DE PEGADAS & CÂMERA DA PRAIA
+- Novos Motoboys + Animação Idle e Pose Sentada (`src/services/motoboyModelLoader.ts`, `src/services/garage3dThumbnailRenderer.ts`):
+  * Substituído o modelo anterior de `motoboy_5` (`Alienígena da Quebrada`) por `public/assets/motoboys/motoboy_alien.fbx` e adicionado o novo personagem `motoboy_6` (`Pilota da Quebrada`) via `public/assets/motoboys/motoboy_mulher.fbx`.
+  * Criado `loadSharedMixamoIdleClip()` reutilizando a animação de respiração para animar o Idle de ambos os FBX (alinhando `mixamorigHips` de `+X` para `+Z` tanto em `createMotoboyInstance` quanto em `createSeatedMotoboyRider`) e atualizados os caches de retratos para `motoboy_3d_front_v5_` e `caramelo_3d_front_v18_`.
+- Correção do Fogo nas 4 Patas do Caramelo Diabo em Pose Idle (`src/services/carameloModelLoader.ts`):
+  * Reordenada a atualização de olhos, patas e cauda do `caramelo_diabo` para rodar após o ground-snap (`visualHolder.updateMatrixWorld(true)`), ancorando `pawSheathPlaneGeo` diretamente sobre as patas com `speedTrailBlend` próximo de zero no Idle (fogo vertical ajustado às patas) e inclinação diagonal para trás ao correr.
+- Modo Caramelo Livre para Todos & Caramelo Diabo via Hardcore (`src/game/rules.ts`, `src/game/rules.test.ts`, `TropicalVilaRunner.tsx`, `SkinStorePage.tsx`):
+  * Liberado o `playMode === 'caramelo'` para todos os jogadores em todas as dificuldades (`isCarameloModeUnlockedForOtherModes` e `canUsePlayModeInDifficulty` retornando `true`).
+  * Adicionado `canUseCarameloDiaboInDifficulty` para manter o `caramelo_diabo` exclusivo do Hardcore até o jogador zerar o modo Hardcore (`lockedModeModal: 'diabo'` na Garagem e Loja).
+- Rastro Cômico de Pegadas no Chão & Câmera Panorâmica na Praia (`src/components/RunnerCanvas.tsx`):
+  * Adicionado sistema instanciado de pegadas cartoon (`createCartoonPawprintTexture` + `fpComicPuffInstanced` acompanhando `sampleRoadSurfaceTransform`) para todos os Caramelos em corrida, mantendo as pegadas flamejantes para `caramelo_diabo` e mapa `inferno`.
+  * Ajustada a câmera e o FOV no mapa `praia` (`isPraia`) nos modos Moto e Caramelo para enquadrar melhor o mar e a areia à direita sem prejudicar a leitura das 3 faixas da pista.
+
+22. DANO POR DIFICULDADE NA MOTO, ÍCONES DOS MODOS, FOTO DE PERFIL POR CONTA, REMOÇÃO DO FOGO NAS PATAS/RABO DO DIABO, ESTRELAS MAIORES & CUTSCENE FINAL DO HARDCORE
+- Sistema Unificado de Dano de Veículos no Modo Moto (`src/game/rules.ts`, `src/game/rules.test.ts`, `RunnerCanvas.tsx`):
+  * Criada a regra `getVehicleCollisionDamage`: no Modo Moto, colidir com veículos desconta `1` coração no Fácil/Infinito, `2` no Médio, `3` no Difícil e morte instantânea completa (`maxHp`) no Hardcore (`extreme`), aplicando empurrão de segurança, invulnerabilidade temporária, piscar vermelho, faíscas e sons de impacto enquanto restarem vidas.
+- Novos Ícones Cartoon nos Botões MODO MOTO e MODO CARAMELO (`TropicalVilaRunner.tsx`):
+  * Substituídos os SVGs simples da Home por uma moto cartoon esportiva com baú de pizza traseiro + farol (`MODO MOTO`) e o rosto cartoon expressivo do cachorro Caramelo com coleira e pingente (`MODO CARAMELO`).
+- Persistência Permanente de Foto de Perfil por Conta & Saneamento de Imagens (`src/data/initialData.ts`, `ProfilePhotoSelectorModal.tsx`, `storageService.ts`, `TropicalVilaRunner.tsx`):
+  * Atualizada `PROFILE_PHOTO_POOL` com os 29 arquivos reais de `public/profile_photos/`, adicionada validação `sanitizeProfilePhotoUrl`, cofre por conta `caramelo_account_photos_v1` e `storage.getResolvedProfilePhoto` para manter a foto escolhida sempre salva em cada conta ao recarregar, sair ou trocar de login.
+- Remoção do Fogo das 4 Patas e Rabo do Caramelo Diabo (`carameloModelLoader.ts`, `RunnerCanvas.tsx`, `garage3dThumbnailRenderer.ts`):
+  * Removidas todas as labaredas, mantos e fagulhas das 4 patas e da cauda do `caramelo_diabo` (mantendo asas flamejantes, olhos em brasa e baforada) e desativados cones de fogo 3D sob as patas no chão (`caramelo_3d_front_v19_`).
+- Estrelas Maiores & Tela de Vitória/Derrota Limpa sem Rank (`TropicalVilaRunner.tsx`):
+  * Ampliados os ícones de `ESTRELAS CONQUISTADAS` para `w-9 h-9 sm:w-11 sm:h-11` com maior contraste visual e removido o cartão de Patente/Rank (`VER RANKING`) da tela de resultado.
+- Cutscene Cinematográfica Final do Modo Hardcore (`src/game/builders.ts`, `RunnerCanvas.tsx`, `TropicalVilaRunner.tsx`):
+  * Criado `buildHardcoreEndingFinaleRig()` e a sequência `hardcore_moto_victory` em 3 atos ao concluir todas as entregas de pizza para as almas no Hardcore Motoboy:
+    1) Os carros somem deixando apenas a pista vazia com casas e postes passando, o Motoboy acelera pelo centro da estrada enquanto o `caramelo_diabo` corre atrás ao fundo e 12 meteoros em chamas caem nas ruas e casas até o Motoboy atravessar a Luz radiante;
+    2) Transição cinematográfica para câmera atrás em câmera lenta mostrando o Motoboy saltando em diagonal para cima rumo ao céu iluminado com Cristo Redentor e 12 almas subindo e sumindo ao fundo;
+    3) Corte para o Portal do Inferno giratório se fechando enquanto as últimas almas escapam, encerrando com o painel de vitória e liberação definitiva do Caramelo Diabo e Modo Infinito.
+
+23. REFINAMENTO FINAL DO HARDCORE, HUD CARTOON SEM FUNDO, PRAIA CONTÍNUA & MÚSICA DO MENU
+- Ícones Cartoon Flutuantes no HUD & Contador de Moedas (`src/components/game/MagnetBuffHudOverlay.tsx`, `src/components/game/CoinCounterHud.tsx`, `src/index.css`):
+  * Removidos molduras/fundos atrás dos ícones do HUD e adicionado movimento suave de balanço flutuante + desaparecimento gradual de cima para baixo ao fim do efeito do Ímã.
+  * Criado `CoinCounterHud` mostrando apenas o ícone da moeda cartoon com a contagem na frente e animação suave crescente + brilho ao coletar OssoCoins, com leitura clara em PC e mobile.
+- Praia Contínua sem Estrada no Final Hardcore & Orquestração em 5 Atos (`src/game/builders.ts`, `src/game/hardcoreCutsceneController.ts`, `src/components/RunnerCanvas.tsx`):
+  * Adicionada `buildHardcoreContinuousBeachStage` com faixa contínua de areia, vegetação, coqueiros e mar nas laterais (sem rua/asfalto na cena final) e `sampleHardcoreContinuousBeachGroundY`.
+  * Estruturada a cutscene em 5 atos no controlador dedicado (`hardcoreCutsceneController.ts`): chuva cinematográfica de meteoros nas laterais/flancos, colapso das montanhas com estátuas do diabo em câmera lenta, portal se fechando, descida suave na areia contínua com Cristo Redentor iluminado em contraluz e trilha sonora épica única contínua, liberando a música do menu normalmente assim que entra no jogo.
+
+24. REDESIGN BRASILEIRO UI/UX (ANUNCIE & NAVBAR), ESTRADA DA PRAIA COM AREIA, MISSÕES DIÁRIAS 24H COM LATIDO, HUD PAINEL PRETO & DOWNLOAD/TESTE MOBILE
+- Novo Visual Brasileiro no Ads Manager 3D & Ícones Cartoon na Navbar (`src/components/game/MarketingPortalModal.tsx`, `src/components/Navbar.tsx`, `src/components/common/BrazilianCartoonIcons.tsx`):
+  * Redesenhado todo o modal `ANUNCIE! ADS MANAGER 3D` para o tema brasileiro esmeralda, dourado e azul (`rio-emerald-board`, `rio-emerald-card`, `rio-cta-gold`, `rio-cta-green`) igual ao Início e Loja, organizado em 3 abas numeradas claras (`1. Painel Geral`, `2. Colocar Crédito`, `3. Criar Anúncio 3D`), guia rápido em 3 passos, prévia ao vivo do anúncio e cartões visuais de posicionamento 3D (`Outdoors 3D`, `Baú da Moto 3D`, `Faixas & Muros`).
+  * Criada a biblioteca `BrazilianCartoonIcons.tsx` substituindo ícones wireframe por ícones cartoon coloridos no estilo brasileiro em toda a Navbar (`Início`, `Loja`, `Ranking`, `Baixar App`, `Anuncie`, `Jogar`, `Áudio`, `Entrar`) — tanto na barra superior desktop quanto na dock mobile — e nos cartões do Ads Manager.
+- Estrada da Praia Distinta do Morro + Partículas Reais de Areia Soprada (`src/game/textures.ts`, `src/game/builders.ts`, `src/components/RunnerCanvas.tsx`):
+  * Criadas `createBeachRoadTexture` e `createBeachRoadBumpTexture` exclusivas do mapa `praia`: asfalto costeiro claro aquecido pelo sol, ciclofaixa terracota da orla à direita e acúmulo natural de areia dourada invadindo a margem — totalmente diferente do asfalto escuro rachado do Morro da Quebrada.
+  * Adicionada `buildCoastalWindSandParticles` com 128 grãos de areia 3D instanciados e 44 rajadas translúcidas soprando continuamente do calçadão da praia em direção às pistas da rua.
+- Missões Equilibradas (30 a 100 OssoCoins) + Sistema de Missão Diária 24h com Barra Mobile e Latido Suave (`src/services/rankingSystem.ts`, `src/services/soundEffects.ts`, `src/components/common/DailyMissionBanner.tsx`, `src/App.tsx`, `public/sw.js`, `src/components/game/TropicalVilaRunner.tsx`):
+  * Rebalanceadas todas as recompensas de missões para `30`, `40`, `60`, `80` e `100` OssoCoins (`30` e `40` nas diárias, `60` e `80` nas semanais, `100` nas de temporada), incluindo normalização automática de saves antigos (`normalizeMissionCashRewards`).
+  * Implementado ciclo persistente de 24 horas (`DAILY_MISSION_INTERVAL_MS`, `checkOrRotateDailyMissionAlert`) com rotação automática das missões diárias.
+  * Criada a barra de notificação push mobile deslizante do topo (`DailyMissionBanner.tsx`) exibindo a foto do Caramelo na esquerda, o nome da missão + recompensa na frente, botão `JOGAR` e som de latido baixinho e amigável (`sound.playSoftNotificationBark()`) com suporte também a notificação Web/Service Worker (`notificationclick` no `public/sw.js`).
+  * Adicionada opção nas Configurações (`NOTIFICAÇÃO DE MISSÃO DIÁRIA` nas abas Jogo e Áudio) para ativar/desativar as notificações a qualquer hora + botão `TESTAR ALERTA` / `TESTAR BARRA` para pré-visualização imediata.
+- Central Mobile Funcional com QR Code, Atalho WebApp & Link de Teste no Celular (`src/components/common/PWAInstallModal.tsx`, `src/utils/qrCodeSvg.ts`, `src/components/home/HomePage.tsx`, `vite.config.ts`, `src/vite-env.d.ts`):
+  * Atualizada `PWAInstallModal.tsx` no tema brasileiro com detecção automática do link Wi-Fi local (`__CARAMELO_LAN_URL__` via `vite.config.ts`), QR Code SVG 100% offline gerado por `generateQrMatrix` (`qrCodeSvg.ts`), botões de `Copiar Link`, `Enviar p/ Celular`, instalação PWA nativa em 1 clique (`beforeinstallprompt`), guias Android/iPhone e download real do launcher mobile `Caramelo-Run-Mobile.html`.
+- Restauração do Painel Preto c/ Moldura no Retrato, Ícones/Números Maiores no HUD & Modo Deus (ADM) no Pause (`src/components/game/TropicalVilaRunner.tsx`, `src/components/game/CoinCounterHud.tsx`, `src/services/storageService.ts`):
+  * Removidas as penas de pavão do botão `COMEÇAR` conforme solicitado.
+  * Restaurado o painel horizontal inclinado com fundo preto (`#09090b`), borda branca, contorno escuro e moldura vermelha com coroa e respingos HQ ao redor da foto do personagem + corações `CartoonHeartIcon` com borda branca (`blackBackdrop={true}`).
+  * Ampliados o ícone cartoon da pizza e os números de contagem (`×80` em `text-xl sm:text-2xl` / ícone `w-8 h-8 sm:w-10 sm:h-10`) e o contador `CoinCounterHud` (`text-lg sm:text-2xl`).
+  * Criada a função `isAdmModeUser` (`storageService.ts`) alinhada com o selo `ADM` do perfil, restaurando a exibição do botão `MODO DEUS [ADM]` no modal `JOGO PAUSADO` (e nas Configurações) tanto para contas admin/root quanto para o modo local ADM padrão (`GOOGE CARAMEL...`), mantendo oculto para contas padrão de jogadores comuns.
+================================================================================
+
+24. CORREÇÃO DO TRAVAMENTO DO HARDCORE 80 ENTREGAS, REFORMULAÇÃO VISUAL DE ÍCONES/MENSAGENS, LOJA DE PODERES ESPECIAIS & RESGATE CINEMATOGRÁFICO DE HELICÓPTERO BRASILEIRO
+- Correção Crítica do Travamento no Ato 1 da Cutscene Hardcore 80 Entregas (`src/game/hardcoreCutsceneController.ts`, `src/game/hardcoreCutsceneController.test.ts`):
+  * Corrigido o crash em `"RUMO AO HORIZONTE COSTEIRO"` (`Act 1` quando `sunMix > 0.35`) causado por referências a uniforms inexistentes no shader do céu (`tSunsetSky`/`tNightSky`). A transição agora atualiza com segurança os uniforms reais `uSunsetTex` (`heavenGolden`) e `uDayTex` (`beachMorning` em `actU >= 0.94`).
+- Reformulação Visual do HUD, Remoção de Preto+Verde, Moedas Limpas & Região Separada de Mensagens (`src/components/game/TropicalVilaRunner.tsx`, `src/components/game/CoinCounterHud.tsx`):
+  * Removida completamente a combinação escura preto+verde do popup de entrega de pizza, recriando o ícone com paleta cartoon vibrante Super Caramelo (selo azul celeste + fatia estilizada laranja/dourada + pílula creme/ouro com contorno escuro e brilho animado).
+  * Criada região própria e separada abaixo da barra central de rota (`ROTA ATÉ A VITÓRIA` / `HARDCORE • ENTREGAS`) para todas as notificações e mensagens (`+150 OSSOCOINS!`, `ALMA LIBERTADA`, alertas de botes, feedback de esquiva/mordida e avisos de poderes), eliminando qualquer sobreposição com o retrato, corações e contagem `×80`.
+  * Removidas as 4 moedas menores abaixo do contador principal em `CoinCounterHud.tsx`, ampliando a leitura do ícone principal e valor, além do aumento de tamanho dos números de distância (`m`) e do ícone + pontuação do troféu no topo direito.
+- Nova Loja de Poderes Consumíveis no Menu & Dock em Partida (`src/game/powersCatalog.ts`, `src/game/powersCatalog.test.ts`, `src/components/game/PowerUpArtwork.tsx`, `src/components/game/PowersShopModal.tsx`, `src/components/game/TropicalVilaRunner.tsx`):
+  * Adicionado o cartão vibrante **PODERES** na barra inferior do menu principal e o modal completo `LOJA DE PODERES`, com estoque persistido por conta/visitante e ilustrações cartoon exclusivas em SVG.
+  * Criado o dock lateral em partida (teclas `1`, `2`, `3` e clique/toque direto) respeitando limite estrito de **1 uso por partida** por poder, decremento de estoque, contador regressivo de 30s e bloqueio determinístico contra duplicações e sobreposições incompatíveis (`Imunidade` vs `Helicóptero`).
+  * Poderes implementados com duração de `30 segundos`:
+    1) **Imunidade Turbo (30s)**: escudo cartoon giratório de energia azul/dourada (`buildImmunityShieldRig`) com estrelas orbitantes ao redor do Motoboy ou Caramelo, bloqueando colisões de veículos, bueiros e ataques.
+    2) **Ímã de Moedas (30s)**: atração magnética automática de moedas e ossos durante 30s, funcionando em conjunto inclusive durante o voo de resgate.
+    3) **Resgate de Helicóptero Brasileiro (30s)**: entrada cinematográfica de direção aleatória fora da tela com helicóptero cartoon nas cores do Brasil (amarelo, verde, azul e branco — `buildRescueHelicopterRig`), lançamento articulado de 2 cordas e ganchos com tranca mecânica, içamento suave acima do trânsito (`y = 3.65m`) mantendo controle lateral e enquadramento confortável de câmera moderada, limpeza segura dos veículos ao pousar após 30s, desengate e saída panorâmica.
+- Áudio Procedural de Poderes e Helicóptero (`src/services/soundEffects.ts`, `src/components/RunnerCanvas.tsx`):
+  * Adicionado loop de rotores + turbina + vento (`startHelicopterRescueAudio` / `updateHelicopterRescueAudio` / `stopHelicopterRescueAudio`) com atenuação por distância/velocidade, efeitos de engate e liberação dos ganchos, ativação e fim da imunidade, silenciados ao pausar ou terminar a partida.
+
+================================================================================
+25. POLIMENTO FINAL DE PODERES, HELICÓPTERO H130, ECONOMIA, HARDCORE E TRILHA
+================================================================================
+- Imunidade Espectral Azul (`src/components/RunnerCanvas.tsx`, `src/game/rescueHelicopterRig.ts`, `src/game/powersCatalog.ts`):
+  * Removida a barreira esférica/wireframe em torno do herói (`buildImmunityShieldRig` mantido apenas como stub invisível).
+  * Aplicado efeito espectral azulado semitransparente diretamente nos materiais do herói ativo (`syncSpectralGhostForRoot`) durante os 30s de `Imunidade Espectral`, com restauração completa dos materiais originais ao encerrar ou reiniciar.
+- Resgate de Helicóptero Turbinado e Cinematográfico (`src/components/RunnerCanvas.tsx`, `src/game/rescueHelicopterRig.ts`, `src/game/powersCatalog.ts`, `src/index.css`, `src/components/game/TropicalVilaRunner.tsx`, `src/services/soundEffects.ts`):
+  * Duração ajustada para `15s` (`HELI_POWER_DURATION = 15.0`) com multiplicador de velocidade `1.42x`, distorção dinâmica de FOV na câmera e overlay de linhas de velocidade/motion blur no HUD (`heliSpeedWarpStreak` / `heliSpeedPulse`).
+  * Entrega automática de pizzas (`auto-throw`) durante todo o resgate aéreo ao entrar no alcance das zonas de entrega sem precisar clicar.
+  * Trajetória de entrada e saída elevada pelo corredor central do céu rumo ao Cristo Redentor (`y ~ 29..33.5`, `z ~ -94..-102`), evitando colisão visual com as casas laterais.
+  * Visual do helicóptero aprimorado estilo H130 (quilha azul, cone traseiro afilado, duas entradas de turbina cromadas, montantes de para-brisa, fitas verdes curvas, faróis LED no nariz com cone volumétrico, luzes de navegação e estrobo traseiro, pontas laranja nos esquis) e som das hélices/vento suavizado (`triangle` 46Hz, `sine` 23Hz, passa-baixa 340Hz).
+- Ocultação Pós-Uso, Persistência no Reinício e Rebalanceamento Econômico (`src/components/game/TropicalVilaRunner.tsx`, `src/components/RunnerCanvas.tsx`, `src/game/powersCatalog.ts`, `src/services/carameloModelLoader.ts`, `src/services/motoboyModelLoader.ts`, `src/game/motosCatalog.ts`):
+  * Poderes já utilizados ou sem estoque deixam de aparecer no dock do HUD em partida (`usedPowersInRun` preservado em `Reiniciar` / `Jogar Novamente` e resetado apenas ao iniciar nova sessão pelo Menu via `menuSessionNonce`).
+  * Preços da Loja de Poderes aumentados (`Imunidade Espectral`: 4.000, `Ímã de Moedas`: 3.500, `Resgate de Helicóptero`: 12.000 OssoCoins).
+  * Preços de skins e veículos raros/lendários/míticos elevados no catálogo (`caramelo_diabo`: 250.000, `caramelo_diabo_abissal`: 295.000, `caramelo_novo2` / Fênix: 320.000, `caramelo_super`: 360.000 OssoCoins, além de motoboys e motos de alta raridade).
+- Correção do Congelamento na Cutscene Hardcore (`src/components/RunnerCanvas.tsx`, `src/game/hardcoreCutsceneController.ts`):
+  * Removidas marcações de `needsUpdate = true` no meio da transição do céu, ignorada a atmosfera dia/noite durante a cutscene, pré-carregado `cutsceneWalkerMotoboy` no `resetRun()`, pré-posicionado cenário da praia e aquecidos os shaders de cena/rig, além de proteção `try/catch` em `stepHardcoreEndingCutscene` e `renderer.render`.
+- Nova Trilha Emocionante do Final Hardcore (`public/assets/music/hardcore/cristo_emotive_cut.mp3`, `src/services/soundEffects.ts`):
+  * Música final substituída por versão cortada em `14.208s` (removendo a introdução silenciosa de piano, com `194.52s` de duração útil) e cadeia de ganho/compressão (`DynamicsCompressorNode` + `GainNode(1.45)`) com volumes mais altos na aproximação, praia e clímax no Cristo.
+================================================================================
+
+================================================================================
+26. AJUSTE DE VISÃO DO POPUP, CUTSCENE FINAL HARDCORE RECRIADA E REGRAS DE PODERES
+================================================================================
+- Popup de Pizza e Mensagens Reposicionados (`src/index.css`, `src/components/game/TropicalVilaRunner.tsx`):
+  * Corrigida a animação `@keyframes deliveryPopSatisfying` removendo o deslocamento vertical exagerado (`-95%`) que empurrava o emblema `+150 OSSOCOINS!` e contagem sobre a barra `ROTA ATÉ A VITÓRIA`.
+  * Região das mensagens e do ícone de entrega movida para a parte mais baixa do campo de visão (`bottom-[136px] min-[460px]:bottom-24 sm:bottom-28`), livre tanto das barras superiores quanto dos botões táteis inferiores.
+- Nova Cutscene Final do Modo Hardcore em 2 Atos Focados (`13.0s`) (`src/game/hardcoreCutsceneController.ts`, `src/game/hardcoreFinaleRig.ts`, `src/services/motoboyModelLoader.ts`, `src/components/RunnerCanvas.tsx`, `src/components/game/TropicalVilaRunner.tsx`, `src/game/hardcoreCutsceneController.test.ts`):
+  * Ato 1 (`inferno_front_chase`, `0.0–6.0s`): Ao completar as pizzas no Hardcore/Inferno, todos os carros/obstáculos desaparecem e a câmera passa para a frente do Motoboy filmando Motoboy e Caramelo do Mal juntos; ao fundo (`+Z`), meteoros atingem e desabam casas e rua infernal (`updateBackdropDestructionMeteors`); próximo ao Caramelo do Mal surge seu balão de fala com o ícone furioso (`/images/caramelo_mal_bravo.jpg`) e o texto `"VOCÊ NÃO VAI ESCAPAR, EU NÃO VOU DEIXARAAA...."`, encerrando quando o Motoboy atravessa um clarão intenso do Portal da Luz (`fadeLight01`).
+  * Ato 2 (`beach_portal_leap_slowmo`, `6.0–13.0s`): A cena corta para uma vista ampla e distante da praia limpa (sem rua, asfalto, veículos ou objetos da cidade), onde um Portal da Luz se abre subitamente (`updateExitLightAt`), o Motoboy salta de dentro em diagonal para cima (`pose 'portal_leap'`), o portal se fecha imediatamente atrás dele e a sequência segue em câmera lenta épica com o herói suspenso no ar antes de concluir a partida.
+- Novas Regras de Poderes em Partida (`src/game/powersCatalog.ts`, `src/game/powersCatalog.test.ts`, `src/components/game/PowersShopModal.tsx`, `src/components/game/TropicalVilaRunner.tsx`, `src/components/RunnerCanvas.tsx`):
+  * Removido e bloqueado o poder `Resgate de Helicóptero` durante o Mapa Inferno / dificuldade `extreme` (`inferno_blocked`).
+  * Durações aceleradas para ação rápida: `Imunidade Espectral` (`10s`), `Ímã de Moedas` (`10s`) e `Resgate de Helicóptero` (`8s`).
+  * Aplicado limite total de **5 poderes por gameplay** (`MAX_POWERS_PER_GAMEPLAY = 5`), persistido entre reinícios rápidos até retornar ao Menu Principal, com indicador compacto `⚡ Poderes: X/5` no dock lateral e ocultação automática dos botões ao atingir o limite ou esgotar o estoque.
+================================================================================
+
+
+================================================================================
+27. CORREÇÃO DA RUA FAVELA, CUTSCENE MOTO NO PORTAL, +40 PIZZAS NO PAUSE E PODER REVIVER
+================================================================================
+- Correção das Casas no Meio da Rua no Mapa Favela (`src/components/RunnerCanvas.tsx`, `src/game/hardcoreCutsceneController.ts`):
+  * Corrigido `resetRun()`, `mountSlotMeshes()` e a restauração pós-cutscene para preservar `slot.leftMesh.userData.baseRotY` (`+Math.PI/2` na esquerda e `-Math.PI/2` na direita) e posições laterais em vez de zerar `rotation.y = 0`, impedindo que lotes com construções girem para dentro da pista.
+- Cutscene Hardcore Aprimorada (Câmera Direita + Motoboy Montado na Moto + Otimização) (`src/game/hardcoreCutsceneController.ts`, `src/game/hardcoreCutsceneController.test.ts`, `src/components/RunnerCanvas.tsx`):
+  * Corrigida a câmera de ponta-cabeça no Ato 1 (`inferno_front_chase`), garantindo `camera.up.set(0, 1, 0)` antes de `camera.lookAt(...)` e aplicando o tremor lateral apenas via `camera.rotateZ(...)`, sem sobrescrever o eixo Z de Euler.
+  * No Ato 2 (`beach_portal_leap_slowmo`), o Motoboy agora emerge do Portal da Luz na praia **montado na moto** em salto diagonal cinematográfico (`+pitchAngle` / empinada aérea no ar + rastro de escapamento em câmera lenta), mantendo otimização sem reatribuição repetida de texturas/skybox a cada frame e com throttling leve nas atualizações de HUD.
+- Botão "+40 Pizzas de Uma Vez" Abaixo do Modo Deus no Pause (`src/components/RunnerCanvas.tsx`, `src/components/game/TropicalVilaRunner.tsx`):
+  * Adicionado o botão `ENTREGAR +40 PIZZAS DE UMA VEZ` logo abaixo de `MODO DEUS` no menu de Pause (modo Motoboy), entregando um lote de até 40 pizzas (`deliverFortyPizzasBatch`) para chegar perto do final da corrida ou disparar diretamente a cutscene final ao zerar a contagem restante.
+- Novo Poder Consumível: Segunda Chance / Reviver (Estoque até 5) (`src/game/powersCatalog.ts`, `src/game/powersCatalog.test.ts`, `src/components/game/PowerUpArtwork.tsx`, `src/components/game/PowersShopModal.tsx`, `src/services/soundEffects.ts`, `src/components/RunnerCanvas.tsx`, `src/components/game/TropicalVilaRunner.tsx`):
+  * Adicionado o 4º poder consumível `Segunda Chance` (`id: 'revive'`, preço `8.500` OssoCoins, estoque máximo `5/5`, ativação automática ao sofrer dano fatal por colisão com carros/ônibus/moto/bueiro ou ataques do Caramelo).
+  * Ao ser consumido na hora da morte letal (`tryConsumeAutoRevive`), evita o Game Over, limpa perigos imediatos ao redor, restaura a vida e invencibilidade temporária (`4.2s`), reproduz som de renascimento (`playRebirthSfx`), ativa efeito 3D dourado ao redor do herói (`reviveRebirthGroup` com anel no chão, halo ascendente e pilares de luz durante `2.15s`) e exibe aura + faixa dourada `"SEGUNDA CHANCE! RENASCENDO!"` no HUD.
+  * Polimento visual final: plano de recorte distante ampliado (`camera.far = 620`) e iluminação diurna suave (`0.24`) na praia do Ato 2 para eliminar o corte poligonal da abóbada do céu, enquadramento mais próximo no Ato 1 com balão compacto alinhado acima do Caramelo do Mal, e remoção de sombra nos badges (`ADM` e `×pizzas`) do botão `+40 Pizzas` no Pause.
+================================================================================
+
+
+================================================================================
+28. REFINO CINEMATOGRÁFICO DA CUTSCENE HARDCORE, ÁRVORES CARTOON COM BORDAS PRETAS, PORTAL 3D, ALMAS SUAVES E REMOÇÃO DE CRUZES
+================================================================================
+- Meteoros Destruindo Estátuas, Fumaça Sem Quadrados e Colisão Rigorosa nos Bueiros (`src/game/builders.ts`, `src/game/hardcoreFinaleRig.ts`, `src/game/hardcoreCutsceneController.ts`, `src/game/rules.ts`, `src/game/rules.test.ts`, `src/components/RunnerCanvas.tsx`, `src/components/game/TropicalVilaRunner.tsx`):
+  * Os meteoros no Ato 1 (`updateBackdropDestructionMeteors` / `setDestructionState`) agora atingem e desabam ambas as montanhas com estátuas infernais atrás do Caramelo do Mal; as trilhas e halos térmicos dos meteoros passaram a usar shader/textura radial sem bordas quadradas.
+  * Removidos o sol elevado artificial (`realisticSunGroup`) sobre o portal e o halo ao redor do Cristo (`cristoBloomHaloMesh`) na Act 2, com o portal agora diminuindo e piscando lentamente antes de apagar (`portalScale01` / `residualFlicker`).
+  * Ocultada a faixa `AVISO` de carros no Inferno durante a cutscene final e ajustada a colisão dos jatos de água/lava nos bueiros (`isDirectManholeJetCollision`) para exigir passagem central direta sobre o jato antes de aplicar dano/fogo na tela.
+- Árvores da Praia de Alta Qualidade com Bordas Pretas Cartoon (`src/game/builders.ts`):
+  * Criado sistema de hull invertido com normais suavizadas em `WeakMap` (`getSmoothOutlineGeo` / `createCartoonInkOutlineMat` + `addCartoonOutlinesToGroup`) compatível com `applyWorldCurvatureToMaterial` e balanço de folhas (`uPalmWindTime`).
+  * Reconstruídas as árvores tropicais (`buildTropicalTree`) e coqueiros costeiros (`buildCoastalCoconutPalm`) com segmentos esculpidos (`LatheGeometry` de anéis de tronco, cocos, troncos com raízes, galhos bifurcados, copas arredondadas, bananeiras e mangueiras) e contornos pretos nítidos tanto no Mapa da Praia quanto na Praia do Ato 2.
+- Portal Dimensional 3D Cinematográfico e Praia Cartoon Polida (`src/game/builders.ts`, `src/game/hardcoreFinaleRig.ts`, `src/game/hardcoreCutsceneController.ts`):
+  * Portal reconstruído (`exitPortalCorePivot` em `updateExitLightAt`) com vórtice interno preto e vermelho escarlate em espiral, borda luminosa dourada/branca sem estouro sólido, anéis giroscópicos 3D inclinados em rotação oposta, arcos orbitais segmentados, feixe cônico volumétrico, 24 faíscas e reflexo luminoso circular na areia (`portalGroundGlowMesh`).
+- Diálogo Cinematográfico Sem Quadrado ao Fundo, Corte para o Motoboy e Clarão 100% Branco (`src/game/hardcoreCutsceneController.ts`, `src/game/hardcoreCutsceneController.test.ts`, `src/components/RunnerCanvas.tsx`, `src/components/game/TropicalVilaRunner.tsx`, `src/services/soundEffects.ts`):
+  * Removida a caixa retangular do balão de fala: agora exibe apenas o retrato moldurado de um lado e as letras douradas com contorno preto do outro lado, digitadas letra a letra com áudio próprio.
+  * Sequência completa no Ato 1 (`8.4s` / total `15.4s`):
+    1) Beat 1 (`caramelo`): `"VOCÊ NÃO VAI ESCAPAR, EU NÃO VOU DEIXARAAA...."` (com zoom no Caramelo do Mal e `playMonsterIntroGrowl` / `playMonsterChatterBlip`);
+    2) Beat 2 (`caramelo`): `"DEVOLVE MINHAS ALMAS NOVAMENTE!!!!"` logo em seguida;
+    3) Beat 3 (`motoboy`): corte de câmera focado no Motoboy na moto com `"PASSAR BEM ZÉ RUELA HAHAHAH......."` e novas vozes `playMotoboyTauntSfx` / `playMotoboyChatterBlip`.
+  * Após provocar o Caramelo, o Motoboy acelera para dentro do Portal da Luz e o overlay de transição atinge `#ffffff` 100% branco (`fadeLight01 = 1.0`) antes de revelar a cena da Praia no Ato 2.
+- Zoom na Praia do Ato 2 e Almas Cartoon Suaves em Várias Direções (`src/game/builders.ts`, `src/game/hardcoreFinaleRig.ts`, `src/game/hardcoreCutsceneController.ts`):
+  * Adicionado zoom cinematográfico progressivo ao sair do portal (`passPortalZoomU` + redução dinâmica de FOV `52° -> 33.5° -> ~37.7°`) acompanhando o Motoboy em câmera lenta no ar.
+  * Unificada a geometria de `buildLiberatedSoulAscensionRig` (mesmo fantasminha anjo cartoon das entregas de pizza: corpo em lágrima, rosto sorridente, auréola dourada, bracinhos erguidos e asas em camadas com textura radial `DataTexture` sem bordas duras) para instanciar 22 almas translúcidas suaves no portal (`soulsGroup`), voando em leque por 10 rotas tridimensionais distintas (`directionalTrajectories`: esquerda, centro, acima da moto, frente e diagonal direita sobre o mar e sol) voltadas suavemente para a câmera.
+- Remoção Completa da Cruz nos Painéis Finais (`src/components/game/HardcoreVictoryScreen.tsx`):
+  * Removida a silhueta em formato de cruz do cabeçalho da tela `O INFERNO FOI SELADO!`, mantendo apenas emblemas neutros/temáticos tanto na vitória quanto na `TELA DE RECORDS`.
+================================================================================
+
+
+
+================================================================================
+29. LENS FLARE SOLAR OTIMIZADO, CORREÇÃO DA TELA BRANCA NA PRAIA, MODO CARAMELO PADRÃO E SISTEMA DINÂMICO DE TROFÉUS
+================================================================================
+- Efeito Solar Lens Flare Otimizado na Praia e Mapa Normal (`src/components/RunnerCanvas.tsx`):
+  * Adicionada camada leve de Lens Flare óptico (`lensFlareLayerRef` + `lensFlareGhostsRef` e `updateSolarLensFlare`) em GPU (`transform: translate3d(...)`, `mix-blend-mode: screen`, zero `setState` por frame, zero alocações no loop e desativação automática com `display: none` fora de visibilidade).
+  * Projeta a posição 3D ativa do Sol (`realisticSun.group.position` na **Praia** e no **Mapa Normal/Favela** durante Dia/Pôr do Sol, e o Sol do horizonte `-52, 8.6, -162` na **Praia do Ato 2 Hardcore**) gerando halo solar suave, raios discretos e 4 reflexos prismáticos alinhados através do centro da tela sem prejudicar o desempenho.
+- Remoção Definitiva da Tela Branca Transparente no Corte do Portal para a Praia (`src/game/hardcoreCutsceneController.ts`, `src/components/RunnerCanvas.tsx`, `src/components/game/TropicalVilaRunner.tsx`):
+  * Ajustada a curva `fadeLight01` na transição do Ato 1 (`smooth01(7.65, 8.04, actClock)`) para o Ato 2 (`actClock >= 0.24 ? 0 : 1.0 - smooth01(0.05, 0.24, actClock)`), mantendo o flash `#ffffff` sólido apenas durante o corte e zerando completamente aos `0.24s` (muito antes da abertura do portal em `0.85s` e do salto em `1.35s`).
+  * Corrigida a emissão de HUD no loop da cutscene (`RunnerCanvas.tsx`) para furar o throttle imediatamente quando `hardcoreFadeLight01` ou `hardcoreFadeBlack01` alcançam `0` ou `1`, e condicionada a montagem do overlay `z-[119]` em `TropicalVilaRunner.tsx` somente enquanto `(hud.hardcoreFadeLight01 ?? 0) > 0.005`, além de ampliar `scene.fog.near/far` (`180 / 420`) na Praia do Ato 2.
+- Caramelo Sempre Selecionado ao Entrar no Menu (`src/components/game/TropicalVilaRunner.tsx`):
+  * Definido `playMode` inicial como `'caramelo'` e criado `forceMenuCarameloDefault()`, aplicado no carregamento inicial e em todos os retornos ao Menu Principal (`quitToTitle`, botões `MENU` e `GARAGEM` de Game Over / `HardcoreVictoryScreen`), mantendo a troca manual para `MODO MOTO` no lobby ou garagem funcional antes de iniciar a partida.
+- Sistema Dinâmico de Troféus, Troféu Flutuante Cinza e Troféu Campeão Hardcore (`src/game/trophiesCatalog.ts`, `src/game/trophiesCatalog.test.ts`, `src/components/game/TrophyArtwork.tsx`, `src/components/game/TrophiesModal.tsx`, `src/components/game/TropicalVilaRunner.tsx`):
+  * Criado catálogo com 10 troféus (`TROPHIES_CATALOG`) abrangendo **Hardcore** (`Melhor do Hardcore` ao completar o Hardcore salvando 80 almas e `Intocável no Inferno` sem perder vida), **Motoboy** (`Piloto Perfeito`, `Rei da Praia`, `Mestre do Difícil`, `Entrega Relâmpago`) e **Caramelo** (`Caçador da Vila`, `Caramelo Invicto`, `Terror da Entrega`, `Alfa do Caramelo`), com persistência em `localStorage` (`caramelo_trophies_unlocked_v1`) e avaliação ao final da corrida via `evaluateMatchTrophies`.
+  * Adicionado botão flutuante de troféu no canto esquerdo do Menu Principal (`trophyMenuFloat`): exibe um **Troféu Cinza** (`TROFÉUS • X/10`) enquanto o Hardcore 80 almas não é concluído e se transforma no **Troféu Dourado Coroado "MELHOR HARDCORE"** assim que todas as 80 almas são salvas no Hardcore.
+  * Criado `TrophiesModal` limpo e dinâmico com filtros (`Todos`, `Hardcore`, `Motoboy`, `Caramelo`), artes SVG exclusivas em `TrophyArtwork.tsx` e cards objetivos mostrando apenas o título, status (`✓ Liberado` / `Bloqueado`) e uma linha curta explicando como desbloquear cada troféu.
+  * Testes unitários adicionados em `src/game/trophiesCatalog.test.ts`.
+================================================================================
+
+
+
+================================================================================
+30. TROFÉUS 3D CARTOON DINÂMICOS NO MENU E SALA DE TROFÉUS LADO A LADO COM OSSO NO CARAMELO
+================================================================================
+- Modelos 3D Cartoon Esculturados com Contorno Preto HQ (`src/game/trophy3dBuilder.ts`, `src/components/game/trophy3dStudio.ts`, `src/game/trophy3dBuilder.test.ts`):
+  * Criado `buildCartoon3DTrophy` gerando troféus 3D Cartoon completos em Three.js com contorno preto uniforme por normais médias suavizadas (`getCartoonInkGeometry`), pedestal escalonado de 12 lados com placa inclinada e rebites, haste torneada com colarinho, cálice em `LatheGeometry` com aro polido, alças laterais curvas em S (`TubeGeometry`), brilhos orbitais 3D e emblemas duplos (frontal e traseiro) para visualização impecável em 360 graus.
+  * **Troféus Exclusivos do Caramelo com Osso 3D no Topo (`caramelo_*`)**: os 4 troféus do Caramelo recebem coleira vermelha/dourada com pingente na taça, patinha 3D em relevo e um **Osso 3D Cartoon detalhado em cima do troféu** (`caramelo-bone-topper`), além de auréola ou chamas extras nos troféus especiais (`Caramelo Invicto` e `Alfa do Caramelo`).
+  * **Diferenciação Temática Completa**: `Melhor do Hardcore` traz Coroa Real 3D de 5 pontas com rubis e chama central; `Intocável no Inferno` adiciona chifres flamejantes; `Piloto Perfeito` traz Estrela Alada 3D; `Rei da Praia` exibe Sol Radiante 3D; `Mestre do Difícil` exibe Capacete de Corrida 3D; `Entrega Relâmpago` exibe Fatia de Pizza 3D; troféus bloqueados assumem acabamento metálico cinza com Cadeado 3D frontal mantendo a silhueta característica do topo.
+- Troféu 3D Girando Fluidamente no Menu Principal (`src/components/game/Trophy3DMenuCanvas.tsx`, `src/components/game/TropicalVilaRunner.tsx`):
+  * Substituído o ícone 2D estático do canto esquerdo do menu por um `<canvas>` WebGL transparente com `RoomEnvironment` PMREM e iluminação 3 pontos que gira continuamente no eixo Y com flutuação suave (Troféu 3D Cinza por padrão, evoluindo para o **Troféu Dourado com Coroa Real** ao desbloquear `hardcore_best_player`).
+  * Suspensão automática do loop `requestAnimationFrame` (`suspended`) enquanto modais cobrem o menu para economia total de GPU.
+- Sala de Troféus 3D Reorganizada Lado a Lado (`src/components/game/TrophiesModal.tsx`):
+  * Reestruturada para exibir os modelos 3D lado a lado em vitrine simétrica (`grid-cols-2 sm:grid-cols-4` nas abas `Caramelo` e `Motoboy`, `sm:grid-cols-2` em `Hardcore` e `lg:grid-cols-5` em `Todos`) usando **um único `WebGLRenderer` compartilhado via `setScissor` multi-viewport** (`w-full h-full`) sem estourar limites de contexto WebGL.
+  * Cada cartão apresenta o palco giratório 3D na parte superior (com impulso ao clicar, aceleração ao passar o mouse e suporte a girar arrastando com mouse/toque), título/status no meio e o quadro **`REQUISITO`** organizado logo embaixo do modelo 3D.
+  * Cobertura de testes ampliada com `src/game/trophy3dBuilder.test.ts` validando geometrias, bounds, existência de cadeados e posicionamento do osso 3D acima da taça em todos os troféus do Caramelo.
+================================================================================
+
+
+
+================================================================================
+31. OTIMIZAÇÃO TOTAL DA CUTSCENE FINAL HARDCORE, SAÍDA DO PORTAL NA PRAIA E LIMPEZA DE BUILD
+================================================================================
+- Pré-compilação e Compartilhamento de Shaders Customizados (`src/game/hardcoreFinaleRig.ts`, `src/components/RunnerCanvas.tsx`):
+  * Adicionada chave estável `customProgramCacheKey` via `trackCachedShader` nos shaders criados em loop do rig final (`hardcore-meteor-trail-v1` nos 29 slots de meteoros, `hardcore-god-ray-v1` nos 7 raios volumétricos, `hardcore-mist-layer-v1` nas 4 camadas de névoa e `hardcore-bokeh-mote-v1` nos motes de bokeh, reduzindo bokeh para 16 discos otimizados), eliminando dezenas de recompilações GLSL em tempo real.
+  * Implementados `prepareForShaderWarmup()` e `getWarmupTextures()` em `HardcoreEndingFinaleRig` e `preloadTextures` em `HardcoreContinuousBeachStage` (`src/game/builders.ts`): durante o warmup inicial de `RunnerCanvas.tsx` (`shadersWarmedUp`), todos os pools ocultos (meteoros, calor, anéis de impacto, fumaça, faíscas, detritos, brilho do portal na areia, almas, sucção, arcos e poeira) mais `groundFirePool[0]` são ativados brevemente para `renderer.compile(scene, camera)` e todas as texturas ocultas (`infernoSkyTex`, `beachDaySkyTex`, `goldenHeavenSkyTex`, `heatGlowTex`, `softGlowTex`, `sandTex` e estamparia de guarda-sóis) recebem `renderer.initTexture(tex)` antecipadamente, zerando engasgos ao iniciar a cutscene ou cortar para a Praia do Ato 2.
+- Redução Massiva de Draw Calls das Almas na Saída do Portal (`src/game/builders.ts`, `src/game/hardcoreFinaleRig.ts`):
+  * Otimizado `buildLiberatedSoulAscensionRig` em `softMode` (2 penas esculpidas sem duplicação extra de contorno interno de asas/braços e 2 brilhos orbitais) e ajustado `soulSlots` de 22 para 14 almas mantendo todos os 10 corredores direcionais 3D de subida, reduzindo drasticamente as chamadas de desenho (~594 para ~182 malhas) no zoom lento da saída do portal.
+- Eliminação de Gargalos de CPU, Áudio, Imagem e Buffer WebGL (`src/game/hardcoreCutsceneController.ts`, `src/components/RunnerCanvas.tsx`, `src/services/soundEffects.ts`, `src/components/game/TropicalVilaRunner.tsx`):
+  * Removida a chamada redundante de `revealHouseSlot?.(slot)` no loop por frame do Ato 1 (mantida apenas na preparação única de entrada), substituídos `.clone()` por vetores reaproveitáveis `_statueWorldLeft` / `_statueWorldRight` / `_statueWorldPair`, removido o carregamento ocioso duplicado `ensureCutsceneWalkerLoaded` na rota Hardcore Moto e estabilizado o `pixelRatio` ao entrar na cutscene (sem resize/upscale repentino `cutsceneBoostActive`).
+  * Adicionado `sound.preloadHardcoreFinaleAudio()` e pré-decodificação de retrato (`/images/caramelo_mal_bravo.jpg` + miniatura do motoboy) ao iniciar corrida no Inferno Moto.
+  * Cobertura de testes atualizada em `src/game/hardcoreCutsceneController.test.ts`.
+================================================================================
+
+
+
+================================================================================
+32. 20 PATENTES, 20 TROFÉUS 3D (PAPELÃO AO DIAMANTE), ÁUDIO CONTINUO & CAPAS DOS MAPAS
+================================================================================
+- Expansão do Sistema Competitivo para 20 Patentes Progressivas (`src/services/rankingSystem.ts`, `src/components/game/TropicalVilaRunner.tsx`, `src/components/leaderboard/LeaderboardView.tsx`, `src/services/rankingSystem.test.ts`):
+  * `RANK_TIERS` ampliado de 8 para **20 patentes** (`0..19`: de `Recruta da Vila` até `Lendário Eterno`, `0` a `10.000` pts de patente) com `buildProgressiveMissionsForRank` escalado para todas as 20 faixas e emblemas procedurais (`renderProceduralRankEmblem`, 360x360) cada vez mais detalhados (asas em duas camadas, escudo facetado, anéis rúnicos orbitais, cristais flutuantes, faixa de divisão com estrelas e coroa dupla).
+  * Removida a escrita `"TROFÉUS"` e ícones de taça do cabeçalho, seletor de `PATENTE ATUAL`, `TOP JOGADORES` e tabela de classificação no sistema competitivo (mantendo `RANKING & PATENTES`, `PTS` e ícone de escudo `🛡️`).
+- 20 Troféus 3D Cartoon com Texturas Realistas + Cartoon de Papelão até Diamante (`src/game/trophiesCatalog.ts`, `src/game/trophy3dBuilder.ts`, `src/components/game/TrophiesModal.tsx`, `src/components/game/TrophyArtwork.tsx`, `src/game/trophiesCatalog.test.ts`, `src/game/trophy3dBuilder.test.ts`, `src/components/RunnerCanvas.tsx`):
+  * Catálogo ampliado para **20 troféus**: **+6 novos troféus variados do Caramelo** (`caramelo_easy_runner`, `caramelo_beach_sprinter`, `caramelo_bone_collector` 15+ ossos, `caramelo_precision_bite` 2+ mordidas perfeitas, `caramelo_medium_no_hit` sem bater em veículos no Médio+, `caramelo_marathon_chaser` 1.200m+ no Infinito/Extremo — totalizando **10 troféus do Caramelo**, todos com o **Osso 3D Cartoon** no topo), **Motoboy do Fácil ao Difícil** (`moto_easy_winner`, `moto_medium_winner`, `moto_combo_master`, `moto_hard_winner`, `moto_beach_flawless`, `moto_no_life_lost`, `moto_hard_flawless` — **8 troféus Motoboy**) e **2 troféus Hardcore**.
+  * Criada progressão de materiais PBR + Cartoon (`cardboard`, `wood`, `bronze`, `silver`, `gold`, `emerald`, `ruby`, `diamond`) via texturas procedurais `CanvasTexture` em cache (`getProceduralMaterialMaps` com guarda SSR para Node) combinadas a contornos cartoon e complexidade geométrica crescente (`detailLevel 1..5`).
+  * `TrophiesModal.tsx` reorganizado com abas com contadores (`Todos (20)`, `Caramelo (10)`, `Motoboy (8)`, `Hardcore (2)`), ordenação opcional `Papelão -> Diamante` e badges de Material + Dificuldade por cartão.
+- Continuidade Musical da Cutscene Final Hardcore & Novo Layout Unificado com Foto em Moldura (`src/game/hardcoreCutsceneController.ts`, `src/services/soundEffects.ts`, `src/components/game/ShareablePhotoHero.tsx`, `src/components/game/HardcoreVictoryScreen.tsx`, `src/components/game/TropicalVilaRunner.tsx`):
+  * Ao concluir a cutscene final Hardcore na praia, a música permanece tocando continuamente até o painel pós-jogo/records e executa fade-out suave ao sair para o Menu, Garagem ou nova corrida (`fadeOutHardcoreCutsceneAndStartMenu`).
+  * Criado `ShareablePhotoHero.tsx` posicionando a foto dentro de moldura temática isolada **acima** do painel de informações (Vitória Hardcore Inferno, Vitória, Derrota e Records), com os 4 botões de compartilhamento (`WHATSAPP`, `STORIES`, `BAIXAR`, `LINK`) organizados logo abaixo da foto.
+- Atualização das Imagens de Capa dos Mapas (`public/images/maps/capa_praia.jpg`, `src/services/garage3dThumbnailRenderer.ts`, `src/components/home/HomePage.tsx`, `src/components/game/TropicalVilaRunner.tsx`):
+  * Adicionada capa ilustrada atualizada 16:9 da **Orla de Copacabana** (`public/images/maps/capa_praia.jpg`) e atualizadas as capturas 3D `v5` (`getOrRenderMapGameplayCapture`) de **Vila & Quebrada Tropical** e **Estrada do Inferno (Hardcore)** com Motoboy, CG 160, Caramelo / Caramelo do Mau, meteoros flamejantes, portal luminoso e Lens Flare solar.
+  * Aplicadas as capas atualizadas no início (`Explore as Pistas do Rio de Janeiro` em `HomePage.tsx`), no cartão de carregamento ao entrar na pista (`mapLoadingState`), no novo atalho rápido **`MAPA DA GAMEPLAY`** do lobby inicial e no seletor completo `ESCOLHA O MAPA DA CORRIDA`.
+================================================================
+
+
+
+================================================================================
+33. OTIMIZAÇÃO MOBILE & ELIMINAÇÃO DE INPUT LAG NO CHROME ANDROID
+================================================================================
+- Swipe & Toque Instantâneo (`src/components/RunnerCanvas.tsx`, `src/components/game/TropicalVilaRunner.tsx`):
+  * Swipe na tela agora dispara no `pointermove` assim que o deslocamento atinge `18px` (com rastreamento de `pointerId` ativo, suporte a encadeamento contínuo de faixas em arrasto único e `pointercancel`), eliminando o atraso de esperar o `pointerup` para virar, pular ou deslizar.
+  * Aplicado `touch-none` no container e canvas WebGL, trocado `transition-all` por `transition-transform duration-75` nos botões táteis da gameplay e removido `drop-shadow` dinâmico no velocímetro mobile.
+- Estabilidade de Frame Rate & Zero Recompilação na Corrida (`src/services/devicePerformance.ts`, `src/components/RunnerCanvas.tsx`):
+  * Desativado MSAA hardware (`antialias: false`) e cubemap IBL em superfícies grandes (asfalto/calçadas/terreno `envMapIntensity = 0`) no mobile; preset padrão inteligente calibrado para `medium` (sem `shadowMap` dinâmico pesado, mantendo `contactShadow` nos objetos) e `fpsLimit = 0` (VSync nativo em telas 60Hz/90Hz/120Hz).
+  * Removida a oscilação frequente de `setPixelRatio` e o liga/desliga repetido de `sunLight.castShadow` no loop `tick` (cooldown de `4.5s` no DPR adaptativo), acabando com engasgos por realocação de framebuffer e recompilação de shaders.
+- Redução de Carga JS, Compositor WebGL & WebAudio no Chrome Mobile (`src/index.css`, `src/services/soundEffects.ts`, `src/components/game/trophy3dStudio.ts`, `src/components/game/Trophy3DMenuCanvas.tsx`):
+  * `RunnerCanvas` memoizado com `React.memo` e `handleSceneReady` estável; `emitHud` no mobile calibrado (~9.5 Hz fora de janelas de precisão/entrega).
+  * Desativado `backdrop-filter: blur(...)` em dispositivos touch (`@media (hover: none) and (pointer: coarse)` no `index.css`) e removido `backdropFilter: blur(...)` nos overlays de passagem de veículo e helicóptero em mobile.
+  * `sound.updateEngineRPM` limitado a ~24Hz (`42ms`) para evitar sobrecarga de automações WebAudio por frame, e `Trophy3DMenuCanvas` limitado a `maxDpr: 1.0`, sem MSAA e ~25 FPS no celular.
+================================================================================
+
+
+================================================================================
+34. NOVO MODO DE CONTROLE POR ARRASTO + PAINEL INICIAL DE ESCOLHA
+================================================================================
+- Controle Contínuo por Arrasto de Dedo (`src/game/controlScheme.ts`, `src/game/controlScheme.test.ts`, `src/components/RunnerCanvas.tsx`):
+  * Implementado modo `'drag'` (`CARAMELO_CONTROL_SCHEME_V1`): arrastar o dedo horizontalmente em qualquer região livre da tela guia o Caramelo / Motoboy continuamente esquerda/direita com resposta imediata (`computeIncrementalDragTargetX`), sem necessidade de levantar o dedo ao inverter na borda e respeitando `invertTouch`.
+  * Gestos verticais no mesmo toque contínuo disparam pulo (arrastar para cima) e abaixar/deslizar (arrastar para baixo), além de compatibilidade com a câmera lenta inicial de tutorial.
+  * Listeners globais `pointerup`/`pointercancel` no `window` para nunca travar estado de arrasto caso o ponteiro saia da área do canvas.
+- Painel Inicial no Meio da Gameplay (`src/components/game/ControlSchemeModal.tsx`, `src/components/game/TropicalVilaRunner.tsx`):
+  * Na primeira vez em que o jogador entra na gameplay (`!hasChosenControlScheme()`), a corrida pausa no centro da cena 3D e abre o painel explicativo comparando **Arrastar o Dedo (Tela Livre)** e **Botões na Tela (Clássico)**, explicando claramente que a escolha pode ser trocada a qualquer momento em `Configurações → Controles`.
+- HUD Minimalista no Modo Arrasto & Configurações Organizadas (`src/components/game/TropicalVilaRunner.tsx`):
+  * Quando `'drag'` está ativo, todos os botões de direcional (`<`, `>`), Manete e Grau são ocultados, mantendo **apenas** o botão de ação (`MORDER` no Modo Caramelo e `ARREMESSAR PIZZA` nas entregas do Motoboy), velocímetro não bloqueante (`pointer-events-none`) e dica rápida que desaparece após os primeiros 34m.
+  * Aba `Configurações → Controles` reorganizada com seletor visual em destaque (`Arrastar o Dedo` vs `Botões na Tela`), inversão unificada para arrasto e botões, visibilidade de botões no modo clássico e ajuste de opacidade.
+================================================================================================
+
+
+================================================================================
+35. OTIMIZACAO PROFUNDA DE CARREGAMENTO, MESHOPT E DRAW CALLS PARA MOBILE & WEB
+================================================================================
+- Divisao e Compressao Meshopt das 20 Motos & Trafego (public/assets/motos/per_moto/, src/services/motoModelLoader.ts, src/services/trafficVehicleLoader.ts):
+  * Substituido o arquivo monolitico de 45,57 MB (1,49M triangulos) por 20 GLBs individuais comprimidos com Meshopt + quantizacao em public/assets/motos/per_moto/<id>.glb (958 KB a 1.037 KB cada), carregados sob demanda por MeshoptDecoder.
+  * Criado sistema de bake e fusao estatica de malhas por material (getBakedMotoTemplate / dedupCartoonMaterial / normalizeGeometryForMerge / mergeGeometries) mantendo chassi + SteeringColumnPivot + rodas giratorias estilizadas e gerando 1 contorno cartoon unico por camada (~16-22 draw calls por moto).
+  * Reduzidos cars_11_cartoon.glb (13.138 KB -> 1.181 KB) e buses_3_cartoon.glb (2.724 KB -> 352 KB) removendo veiculos nao usados no catalogo + MeshoptDecoder no trafficVehicleLoader.ts.
+  * Comprimidos os 9 GLBs rigados do Caramelo (~3,5-6,4 MB -> ~266-754 KB), compactadas 11 texturas JPG/PNG pesadas e limpos 65 arquivos orfaos sem referencia em public/ (de 387,14 MB / 267 arquivos para 158,64 MB / 202 arquivos).
+- Eliminacao de Travamentos na Primeira Entrada do Menu & Gameplay (src/components/RunnerCanvas.tsx, src/components/game/TropicalVilaRunner.tsx, src/game/builders.ts, src/services/soundEffects.ts, src/services/rankingSystem.ts, src/components/home/HomePage.tsx, src/App.tsx, public/sw.js):
+  * Audio escopado por mapa ativo com preload = 'none' nas faixas secundarias e remocao de rajadas HTTP 206 de todos os mapas no inicio.
+  * Carregamento preguicoso de Home/Jogo/Loja/Admin/Ranking com React.lazy + Suspense em App.tsx, sprites de patentes em lotes assincronos e cache de materiais por cluster nas favelas (builders.ts) sem needsUpdate=true ao dar fade nas casas.
+  * RunnerCanvas.tsx agora pula PMREMGenerator no mobile, cria hardcoreFinaleRig apenas no Inferno, constroi no maximo 1 bloco de casa/favela por frame dentro de budget (< 4.5 ms) e realiza warmup incremental de texturas (3 por frame) sem travamento sincrono.
+  * Retratos 3D, capturas de mapa e emblemas de patente em TropicalVilaRunner.tsx carregam de forma sequencial apos isSceneReady (cancelando capturas de mapas se entrar na corrida), e a dica de arrasto foi ajustada para bottom-[92px] no Modo Moto celular sem sobrepor o velocimetro.
+  * Service Worker atualizado para v1.0.3 ignorando requisicoes Range e arquivos binarios pesados (.glb/.mp3/.mp4) no Cache Storage.
+================================================================================
+
+
+================================================================================
+36. CORRECAO DAS RODAS DA MOTO, TRANSITO SEM DEFORMACAO, BATCHING E NITIDEZ MOBILE
+================================================================================
+- Alinhamento Correto das Rodas da Moto (`src/services/motoModelLoader.ts`):
+  * Envolvido `wheelPivot` em um nó pai `wheelMount` (`${name}_Mount`) que preserva a rotação e escala estática (`+90°` em Y), mantendo o pivô `wheelPivot` em rotação identidade para que o giro por frame em `-wheelAngle` no eixo Z nunca mais rotacione a roda de lado.
+- Carros e Ônibus do Trânsito Restaurados sem Deformação (`src/services/trafficVehicleLoader.ts`, `public/assets/traffic/cars_11_cartoon.glb`, `public/assets/traffic/buses_3_cartoon.glb`, `src/services/motoModelLoader.ts`):
+  * Regenerados `cars_11_cartoon.glb` (1.189.896 B, 5 modelos ativos do catálogo) e `buses_3_cartoon.glb` (487.216 B, 2 modelos ativos do catálogo) a partir dos originais com `dedup + prune + meshopt`, removendo `simplify()` para preservar integralmente as silhuetas originais.
+  * Reescritos `bakeColoredGeometry` / `bakeOutlineGeometry` (`src/services/trafficVehicleLoader.ts`) e convertido `fallbackMultiBuckets` (`src/services/motoModelLoader.ts`) para ler e transformar atributos quantizados (`KHR_mesh_quantization` Int16Array) diretamente para `Float32Array` em espaço de mundo, eliminando estouro de inteiros (`overflow` módulo 65536) que amassava os carros.
+- Batching Estático com Vertex Colors & Redução Drástica de Draw Calls (`src/game/staticMeshBatcher.ts`, `src/game/staticMeshBatcher.test.ts`, `src/game/builders.ts`, `src/services/motoModelLoader.ts`):
+  * Criado `mergeStaticMeshesInGroup` preservando buckets de LOD (`occ`, `lod0`, `lod1`, `lod2`, `base`) e ignorando pivôs animados (`isPalmCrown`, `isDynamicBillboard`, `isDynamicBeachKite`, `noStaticMerge`), com deduplicação de materiais lisos, suporte a `LineBasicMaterial`, unificação de UVs/índices em malhas sem textura e baking automático de cores sólidas em atributo `color` (`vertexColors: true`, mantendo emissivos isolados e quantizando rugosidade/metalness em faixas cartoon).
+  * Aplicado nos construtores de cenário (`buildBrazilianHouse`, `buildUtilityPoleWithWires`, `buildBrazilianOrelhao`, `buildRoadsideOutdoorBillboard`, `buildHillsideFavelaCluster`, `buildHorizonCitySkyline` com remoção de curvatura prévia em `buildRioSkylineBuilding` e palmeiras planas estáticas no horizonte distante, `buildStreetMotionRow`, `buildCartoonManholeHazard`, `buildPizzaDeliveryZoneRig`, `buildCoastalCondominiumBuilding`, `buildBeachfrontPropCluster`, `buildInfernoBurningRuinedHouseSlot`) além de rodas/caixote/caixas de pizza da moto (`buildStylizedMotoWheel`, `createSingleCartoonPizzaBoxMesh`, `buildMotoboyDeliveryCaixote`) e pré-agrupamento em cache das moedas `CartoonOssoCoin` (`buildCartoonCashStackMesh`).
+  * Medição via Chrome Playwright em viewport mobile `390x844`: queda de **3.041 -> 674 draw calls** no menu e de **4.285 -> 306–575 (cutscene) / 947–1.154 (corrida completa)** em gameplay ativo (ex: Skyline `737 -> 13`, casas `3.051 -> 535–594`, favelas `948 -> 166`, moto `323 -> 118`).
+- Nitidez HD e Fluidez no Chrome Celular (`src/services/devicePerformance.ts`, `src/components/RunnerCanvas.tsx`, `src/services/devicePerformance.test.ts`):
+  * Elevados os tetos e pisos de `pixelRatio` no mobile em `resolveAdaptiveRenderConfig` (`maxDprCap` `1.12–2.0` conforme tier/preset, piso de `1.12` para telas `dpr >= 1.5`, DPR adaptativo mínimo `0.85`, anisotropia `2x` no low/medium e `4x` no high/ultra) e DPR inicial `1.42` em `RunnerCanvas.tsx`, além de intervalos relaxados no `emitHud` em celular (`0.032 / 0.095 / 0.115 / 0.15`) mantendo `pixelRatio = 1` apenas em GL de software.
+- Validação (`npx tsc --noEmit`, `43/43` testes unitários passando em `src/game/*.test.ts`, `src/services/*.test.ts` e `src/utils/*.test.ts`, `verify.mjs` sem erros de console ou HTTP >= 400).
+================================================================================
+
+
+
+================================================================================
+37. ATUALIZACAO GERAL — OTIMIZACAO, MOTOS, CONTROLES MOBILE, TROFEUS E DESAFIOS
+================================================================================
+- Otimizacao Geral e Eliminacao de Engasgamentos (`src/components/RunnerCanvas.tsx`, `src/game/builders.ts`):
+  * Substituida a coleta temporaria por quadro por `fillChildFadeEntries` (zero alocacoes por frame), criado `prewarmFadeableGroup` (aquecimento antecipado de opacidade e grupos rastreaveis) e ajustado arredondamento de fade em `applyHouseDistanceOpacity` e `applyFavelaDistanceOpacity` mantendo fluidez visual e qualidade das texturas/luzes/contornos.
+  * Compilacao antecipada (`renderer.compile`) habilitada tambem no mobile com warmup de carros/onibus; `stepOneLazySceneItem()` restrito a pre-corrida/introducao com `flushPendingLazyScene()` ao liberar gameplay; spawners migrados para `ALL_LANES` + `isTrafficBlockingLane`; e `emitHud` com digest escalar lossless evitando re-renderizacoes redundantes do React.
+- Roda Dianteira Alinhada e Postura Natural do Motoboy (`src/services/motoModelLoader.ts`, `src/services/motoboyModelLoader.ts`):
+  * Eixo real do garfo calculado por `computeForkStemAxis` e aplicado com `computeSteeredPivotQuaternion` preservando `steeringBaseQuaternion` em todos os 20 modelos de motocicleta, com separacao de raios dianteiro/traseiro e suporte a `throttleDelta`.
+  * Postura do motoboy ajustada via `MotoErgonomics` por `.glb`: quadril apoiado no banco, IK dinamico de pernas/pes nas pedaleiras e bracos/maos no guidao, folga no tanque e transicoes suaves de aceleracao, frenagem, curva, empinada (grau) e cabeca.
+- Joystick Continuo por Arraste + Tutorial Biometrico 1a Vez (`src/game/controlScheme.ts`, `src/components/game/DragTutorialOverlay.tsx`, `src/components/game/ControlSchemeModal.tsx`, `src/components/RunnerCanvas.tsx`):
+  * Modo `'drag'` reformulado em joystick de toque continuo (`createContinuousDragState`, `stepContinuousDragState`, `computeGentleDragReleaseTargetX`) com pequena zona morta (~5px), reversao instantanea esquerda/direita sem levantar o dedo, pulo ao deslizar para cima, abaixar para baixo, pouso suave ao soltar e isolamento entre botoes (`data-no-drag-steer`) e area de arraste.
+  * `DragTutorialOverlay.tsx` exibe animacao demonstrativa nao-bloqueante de digital deslizando esquerda/direita/cima somente na primeira utilizacao do modo arraste (`DRAG_TUTORIAL_SEEN_KEY` gravado via `markDragTutorialSeen`).
+- Botoes Mobile Ampliados sem Manete & Trofeu/Modais Responsivos (`src/components/game/TropicalVilaRunner.tsx`, `src/components/game/TrophiesModal.tsx`):
+  * Removido completamente o botao/referencias de `Manete` e padronizados os controles circulares `<`, `>` (`72x72px`), `PIZZA` (`74x74px`), `GRAU` (`78x78px`) e `MORDER` com area de toque expandida (`before:-inset-2.5`).
+  * Botao exclusivo `TROFEUS • 0/20` fixado no menu (`data-menu-trophy-slot="exclusive"`) abaixo de `PATENTE ATUAL` sem sobreposicao em desktop e celular; `TrophiesModal.tsx` refeito com cabecalho/filtros travados (`shrink-0`), area de rolagem isolada, blitting 2D por cartao travando cada trofeu 3D em seu proprio card durante a rolagem e correcao do corte `"BLO"` nos selos `BLOQUEADO`.
+  * Responsividade revisada para retrato/paisagem (`env(safe-area-inset-*)`, `max-h-[92dvh]`/`94dvh`, scroll interno nos modais de Pausa, Configuracoes, Garagem, Ranking e Resultados, e HUD `md:` superior no gameplay liberando o centro da pista em celular deitado `844x390`).
+- Progressao dos Desafios em 4 Etapas (`src/services/rankingSystem.ts`, `src/components/game/TropicalVilaRunner.tsx`):
+  * Implementadas 4 fases progressivas de dificuldade (`ChallengeStageId`: `Inicial`, `Intermediario`, `Avancado`, `Extremo` via `getChallengeStageForRank`) com novas metricas (`moto_distance`, `moto_clean_run`, `caramelo_clean_chase`), correcao de `pizza_streak` com meta justa de HP (`requiredMinHp <= 4`), badges de estagio nos cartoes de desafios e preservacao integral do progresso salvo e recompensas entre `30` e `100` OssoCoins.
+- Validacao Completa:
+  * `npx tsc --noEmit`: 0 erros; `node --import tsx --test`: 50/50 testes unitarios passando (incluindo `motoModelLoader.test.ts`, `controlScheme.test.ts` e `rankingProgression.test.ts`); `npm run build` concluido; verificacao em Chromium (`1280x800`, `390x844`, `844x390`) sem erros de console, pagina ou HTTP.
+================================================================================
+
+
+
+================================================================================
+38. CAPAS NANO BANANA, CULLING NO MENU/INTRO, JATO DE AGUA DOS BUEIROS E GRAU/PULAR
+================================================================================
+- Capas Ilustradas Nano Banana em Home, Menu, Seletor e Carregamento (`public/images/maps/capa_favela.jpg`, `capa_praia.jpg`, `capa_inferno.jpg`, `src/services/garage3dThumbnailRenderer.ts`, `src/components/home/HomePage.tsx`, `src/components/game/TropicalVilaRunner.tsx`):
+  * Substituidas as capas antigas dos mapas `favela`, `praia` e `inferno` pelas 3 artes estilizadas 3D 16:9 (`1280x720`, JPEG) sem textos sobrepostos.
+  * Atualizados `getOrRenderMapGameplayCapture`, estado inicial `mapCaptures` (`HomePage.tsx`) e `map3DCaptures` (`TropicalVilaRunner.tsx`), eliminando renderizacoes WebGL atrasadas desnecessarias ao abrir Home/Menu.
+- Culling por Frustum no Menu (Favela, Praia e Inferno) e Direcao da Camera na Intro (`src/game/culling.ts`, `src/game/culling.test.ts`, `src/components/RunnerCanvas.tsx`):
+  * Criado modulo puro `src/game/culling.ts` (`isIntroCameraFacingBackward`, `shouldCullAheadDuringIntro`, `isWorldSphereVisibleInCamera`, `computeStaticObjectWorldSphere`) com buffers pre-alocados em `RunnerCanvas.tsx` (zero GC por quadro).
+  * No Menu (`phase === 'title'`), o passe de visibilidade reavalia casas, predios/favelas, postes, orelhoes, outdoors, caramelos, marcas de pista, trafego e marcos distantes (`corcovadoVista`, `horizonSkyline`, `realisticSun`, `airplaneFleet`, `infernoCeilingMountains`, picos individuais de `infernoFlankingVolcanoes`, `infernoHorizonExitPortal`, `infernoFlyingCreatures`) sempre que a camera de zoom do menu se move/muda FOV, ocultando o que fica atras ou fora do enquadramento em todos os mapas.
+  * Na Intro Cutscene (`isIntroCutscene`), enquanto a camera aponta para tras (`+Z`, foco no Caramelo/Motoboy), todo o cenario da frente (`-Z`), marcos de horizonte, trafego, bueiros e coletaveis adiante ficam ocultos e poupam atualizacoes de animacao ate a camera girar de volta para a pista (`-Z`), restaurando a visibilidade base ao sair da cutscene/menu (preservando o corte do modo Hardcore Finale).
+- Restauracao Completa do Jato de Agua dos Bueiros (`src/game/staticMeshBatcher.ts`, `src/game/staticMeshBatcher.test.ts`, `src/game/builders.ts`):
+  * Corrigido bug em `mergeStaticMeshesInGroup` onde passar um `THREE.Mesh` (`coreColumn`, `foamCrown`, `baseSplashRing`) diretamente como `rootGroup` fazia o próprio objeto se desacoplar do `geyserGroup`, deixando apenas as gotas laterais visiveis.
+  * Envolvidos `coreColumn`, `foamCrown` e `baseSplashRing` em `THREE.Group` com `frustumCulled = false` nas malhas do jato (evitando pop no estiramento vertical `4.25x`) e adicionado teste de regressao em `staticMeshBatcher.test.ts`.
+- Botoes Direitos Reorganizados (`GRAU` em Cima + `PULAR` em Baixo) & Grau Apenas Segurando (`src/components/game/TropicalVilaRunner.tsx`, `src/components/RunnerCanvas.tsx`, `src/game/culling.ts`):
+  * Reorganizados os controles no modo `buttons`: no modo Moto, pilha vertical à direita com **`GRAU`** (`data-testid="btn-grau"`, icone cartoon de moto empinando + selo `SEGURE`/`EMPINA!`) em cima e **`PULAR`** (`data-testid="btn-pular"`, seta cartoon verde) em baixo; no modo Caramelo, `PULAR` posicionado ao lado de `MORDER`.
+  * Implementado `evaluateHoldWheelieState` (`HOLD_WHEELIE_MIN_SECONDS = 0.09s`), removida a trava por pulso rapido (`wheeliePulseTimer`), adicionada captura segura de ponteiro (`setPointerCapture` / `onLostPointerCapture` / `blur`) em `btn-grau` para que toques rapidos nao disparem empinada e o grau mantenha apenas enquanto o jogador segurar o botao/tecla (`W`/`E`).
+- Validacao Completa:
+  * `npx tsc --noEmit`: 0 erros; `node --import tsx --test`: 55/55 testes unitarios em 13 arquivos passando; `npm run build` concluido em 2.50s.
+  * Verificacao ao vivo no Chromium (`1280x800` e retrato mobile `390x844`) na build `dist/` via `vite preview` (porta `4173`): 0 erros de console/pagina, capas Nano Banana carregando (`naturalWidth=1024`), menus Favela/Praia/Inferno e cutscene inicial renderizando limpos, jato de agua 3D visivel na pista, `btn-grau` acima de `btn-pular` sem colisao (`0` sobreposicoes nos 5 botoes em `390x844`) e grau ativando somente ao segurar.
+================================================================================
+
+
+
+================================================================================
+39. PULO TOQUE UNICO, BOT PREWARM 3D, PROPORCAO MOBILE, 4 IDIOMAS, ZOOM TROFEUS E LIMPEZA DE PARTICULAS
+================================================================================
+- Pulo Imediato com Toque Unico & Botao de Escala do HUD (`src/game/rules.ts`, `src/game/hudLayout.ts`, `src/components/RunnerCanvas.tsx`, `src/components/game/TropicalVilaRunner.tsx`):
+  * Pulo disparado imediatamente com um unico toque/clique rapido (`triggerSingleTapJump`, janela de buffer `jumpBufferTimer`), sem necessidade de segurar o botao `PULAR`.
+  * Sistema organizado de redimensionamento dos botoes na tela (`HUD_SCALE_PRESETS`: `Compacto 85%`, `Padrao 100%`, `Grande 115%`, `Extra 130%` via `clampHudControlScale`, `computeResponsiveControlMetrics`) mantendo margens seguras e sem sobreposicao em celulares estreitos.
+- Correcao de Proporcao Mobile & Bot Pre-Aquecedor Automatico 3D (`src/game/prewarmBot.ts`, `src/components/RunnerCanvas.tsx`, `src/components/game/TropicalVilaRunner.tsx`):
+  * Ajustada a resposta de viewport (`ResizeObserver`, `visualViewport`, `getAspectBaseFov` e limite de FOV `77°` em `aspect < 0.78`) para impedir visual achatado no Modo Caramelo em telas verticais.
+  * Criado o **Bot Renderizador 3D** (`prewarmBot.ts` + overlay `[data-testid="prewarm-bot-overlay"]`) que percorre automaticamente o trajeto inicial da pista (`z = +8.5` ate `-142`), exibindo progresso de varredura e compilando shaders/texturas/objetos antes do inicio real da partida, sumindo ao finalizar.
+  * Corrigido `ReferenceError: Cannot access 'Vf' before initialization` no `Caramelo3DRunner` movendo `let jumpBufferTimer = 0` para o bloco de inicializacao anterior a `resetRun()`.
+- Sistema Completo em 4 Idiomas: Portugues, Ingles, Espanhol e Japones (`src/i18n/index.ts`, `src/i18n/catalogs.ts`, `src/i18n/uiDict.ts`, `src/i18n/uiDictBatch1.ts`..`uiDictBatch4.ts`, `src/i18n/translations.test.ts`):
+  * Seletor de idioma nas Configuracoes atualizando `document.documentElement.lang` (`pt-BR`, `en`, `es`, `ja`) e traduzindo todo o jogo: Home, Navbar, Loja de Skins, Perfil, Ranking, Garagem, Patentes, Missoes, Poderes, Trofeus, HUD, telas de vitoria/derrota e falas do Caramelo do Mal (1.440 chaves extraidas com `0` lacunas em `UI_TRANSLATIONS`).
+- Zoom Cinematografico Frontal nos Trofeus 3D (`src/components/game/TrophiesModal.tsx`):
+  * Ao tocar/clicar em um trofeu, palco dedicado posiciona a camera frontal (`camera.position.set(0, 0.2, 4.15)`) com controle de zoom interativo e botao para centralizar a frente do trofeu em destaque.
+- Remocao de Pegadas do Caramelo e Poeira dos Pneus da Moto (`src/components/RunnerCanvas.tsx`):
+  * Removidos os decals/pegadas do Caramelo no chao e os emissores de particulas de poeira dos pneus da moto no asfalto (mantendo o folego/escape visivel).
+- Validacao Completa:
+  * `npx tsc --noEmit`: 0 erros; `node --import tsx --test`: **66/66 testes** passando (todos os 16 arquivos `*.test.ts`); auditoria i18n (`scan_i18n.mjs`): 1.440 chaves / 0 ausencias; `npm run build`: build `dist/` concluido em 2.21s; verificacao ao vivo em Chromium via `vite preview` com **0 erros de console e 0 page errors**.
+================================================================================
+
+
+
+================================================================================
+40. MENU CRISTO ESTATICO, CEU SEM VERMELHO, IMA DISTORCAO CROMATICA, JATO COM BLUR, PULO SEGURADO, ADM RESTRITO, ICONES CARTOON & CAPA DO SUPER CARAMELO
+================================================================================
+- Menu Inicial com Camera Estatica no Cristo Redentor & Carros Parados (`src/components/RunnerCanvas.tsx`):
+  * Removida a oscilacao de zoom da camera no menu (`phase === 'title'`) e o trafego em movimento na tela inicial; camera fixa apontada para o Cristo Redentor com `seedStaticMenuParkedCars()` posicionando carros estacionados parados na rua abaixo.
+- Fim do Ceu Vermelho nos Modos Normais (`src/game/textures.ts`, `src/game/builders.ts`, `src/game/rules.ts`, `src/components/RunnerCanvas.tsx`, `src/components/game/TropicalVilaRunner.tsx`):
+  * Ceu vermelho mantido exclusivamente para o modo Hardcore / Inferno (`isInferno`).
+  * `skyPreset` padrao alterado para `'tropical_morning'`, e `'sunset_dramatic'` reajustado para paleta azul e dourado suave (`#DCEEFF`, `#FEF3C7`, `#FDE68A`, `_fogSunset = '#DCEEFF'`, `uSunsetOrangeMix` suave sem tom avermelhado).
+- Novo Efeito do Ima com Distorcao Espacial, Aberracao Cromatica & Trajetoria (`src/components/RunnerCanvas.tsx`):
+  * Substituidos os dois aneis simples no chao por bolha/onda com distorcao de vertices e aberracao cromatica RGB Fresnel suave ao redor do jogador (`magnetDistortionGeo`/`Mat` e `magnetRippleGeo`/`Mat`), alem de trilhas em pool (`magnetTrailInstanced`, `MAX_MAGNET_TRAILS = 140`) nos rastros de moedas seguindo o Motoboy e ossos seguindo o Caramelo.
+- Respingo e Desfoque Temporario Garantidos nos Jatos de Agua e Lava (`src/game/rules.ts`, `src/components/RunnerCanvas.tsx`, `src/components/game/TropicalVilaRunner.tsx`):
+  * Criada `shouldTriggerManholeLensSplash()` cobrindo toda a coluna do jato ativo (inclusive ao pular por cima ou raspar ao lado), acionando o overlay `lensSplash` independente de protecoes/Modo Deus.
+  * Aplicado `filter: blur(...)` real diretamente no container do `<RunnerCanvas>` (`[data-testid="canvas-lens-wrapper"]`) via `lensBlurPx` em `TropicalVilaRunner.tsx`, garantindo desfoque temporario com limpeza suave tanto no PC quanto no celular.
+- Pulo Segurado com Flutuacao & Salto Continuo (Moto e Caramelo) (`src/game/rules.ts`, `src/components/RunnerCanvas.tsx`, `src/components/game/TropicalVilaRunner.tsx`):
+  * Adicionado suporte a `isHoldingJump` em `applyPlayerPhysicsStep` / `stepPlayerPhysics` / `stepPlayerPhysicsInPlace` reduzindo a gravidade durante o pulo segurado (subida `0.72x`, apice `0.52x`, descida `0.76x`) sem queda rapida brusca, alem de salto continuo ao segurar `Espaco`/`Seta Cima`/`W` (no Caramelo) ou `[data-testid="btn-pular"]` (`setHoldJump` + captura de ponteiro). O toque unico continua respondendo normalmente.
+- Restricao Estrita de ADM para Modo Deus e +40 Pizzas (`src/services/storageService.ts`, `src/components/game/TropicalVilaRunner.tsx`):
+  * Removidos o fallback que promovia visitantes sem login ou apelidos por substring (`googe`, `lex`, etc.) em `isAdmModeUser` / `isInfiniteMoneyUser` e `localStorage` `caramelo_dev_mode`; `storage.getCurrentUser()` inicia como `null` (visitante) sem auto-promover para admin.
+  * `+10.000 OSSOCOINS (TESTE)` e `LIBERAR HARDCORE & MODO INFINITO (TESTE)` nas Configuracoes DEV foram isolados com `{isAdmUser && (...)}`, alinhando com `MODO DEUS` e `ENTREGAR +40 PIZZAS DE UMA VEZ` no Pause.
+- Icones Cartoon da Loja e Poderes sem Brilho de I.A. (`public/images/powers/shop_icon.jpg`, `public/images/powers/helicopter.jpg`, `src/components/game/PowersShopModal.tsx`, `src/components/game/PowerUpArtwork.tsx`, `src/components/game/TropicalVilaRunner.tsx`):
+  * Substituido o icone azul `<Sparkles>` da Loja de Poderes e o icone antigo do botao `PODERES` na Home por `/images/powers/shop_icon.jpg` (gerado com Nano Banana Pro), atualizado `helicopter` para `/images/powers/helicopter.jpg` (Nano Banana Pro), e removidas as estrelas de I.A. de `immunity`, `magnet` e `revive` em `PowerUpArtwork.tsx` com acabamento cartoon 3D unificado.
+- Fisica Fluida da Capa do Super Caramelo (`src/services/carameloModelLoader.ts`):
+  * Ajustado simulador Verlet da capa do Super Caramelo (`damping = 0.955`, menor peso gravitacional, rajada de vento e ondas viajantes acopladas a passada) para balancar com fluidez durante a corrida.
+- Validacao Completa:
+  * `npx tsc --noEmit`: 0 erros; `npx tsx --test` (todos os 17 arquivos `*.test.ts`): **70/70 testes passando** (incluindo `rules.test.ts` e `storageService.test.ts`); `npm run build` concluido; verificacao ao vivo em Chromium via `vite preview` (`http://localhost:4173`) em desktop e mobile com **0 erros de console/pagina**.
+================================================================================
+
+
+
+================================================================================
+41. PLACAS DA MERCEARIA SEM ATRAVESSAR, MONTANHA COPACABANA LIMPA, ONIBUS EXTERNO, PODERES DO CARAMELO, ESTAMINA CIRCULAR E TELAS DE CARREGAMENTO OPACAS
+================================================================================
+- Correcao de Placas, Telhados, Postes, Lotes e Outdoors (`src/game/rules.ts`, `src/game/builders.ts`, `src/components/RunnerCanvas.tsx`):
+  * Criados `MercadinhoSignLayout`, `isMercadinhoOrBarSpec()` e `computeMercadinhoSignLayout()` posicionando letreiro principal, toldo compacto (`1.12m`) e placa em bandeira (`1.08m`) sem colidir com telhados, sacadas de sobrados, postes (`|x| >= 6.45m`) ou acessorios da calcada.
+  * Ajustados recuos de `buildFacadeElements(..., commercialFront)`, platibanda comercial + telhado recuado em lojas de 1 andar, separacao minima entre casas e lotes vizinhos (`buildVacantLotOrBrickConstruction` / `buildBrazilianHouse`), deslocamento traseiro de postes de outdoors (`colOffsetX = -roadSign * 4.45`) e reposicionamento dos outdoors nos vaos entre casas (`leftZ = 4.2 - b * BILLBOARD_STEP_Z`, `rightZ = -11.4 - b * BILLBOARD_STEP_Z`).
+- Remocao da Mancha Preta na Base da Montanha em Copacabana (`src/game/builders.ts`):
+  * Ajustado `createSculptedMountainCragGeo` (`openEnded = true`) e shader `createMountainSceneryShaderMat` (elevando verdes tropicais na base da encosta e restringindo `softSlateContour` ao trecho superior `smoothstep(0.38, 0.74, localHeight)` com intensidade maxima `0.26`).
+- Melhoria Visual Externa dos Onibus (`src/services/trafficVehicleLoader.ts`):
+  * Aprimorado o exterior em `bakeProceduralBusTemplate` com arcos de roda + frisos cromados, bagageiros com trincos, lanternas/DRLs LED, grade dianteira cromada de 3 barras, espelhos pintados, spoiler/ar-condicionado no teto e escape duplo traseiro (mantendo interior removido e draw calls mesclados).
+- Poderes no Modo Caramelo Restritos a Imunidade e Reviver (`src/game/powersCatalog.ts`, `src/i18n/catalogs.ts`, `src/components/game/PowersShopModal.tsx`, `src/components/RunnerCanvas.tsx`, `src/components/game/TropicalVilaRunner.tsx`):
+  * Adicionados `isPowerAllowedForPlayMode`, `getAllowedPowersForPlayMode` e status `'moto_only_blocked'`, bloqueando `magnet` e `helicopter` tanto na HUD quanto em atalhos/logica no modo Caramelo (mantendo exclusivamente `immunity` e `revive`) e exibindo selos claros na Loja de Poderes (`APENAS MOTO` vs `MOTO & CARAMELO`).
+- Estamina Circular Dinamica no Lugar do Velocimetro (`src/components/game/TropicalVilaRunner.tsx`):
+  * Removida a barra diagonal de estamina na parte inferior do modo Caramelo; no lugar do velocimetro inferior esquerdo, exibido o mostrador circular (`[data-testid="caramelo-stamina-dial"]`) em estilo madeira e aro dourado que drena continuamente no sentido horario com cores dinamicas (`%` + `FOLEGO` / `TURBO`).
+- Trafego Inicial com Folego nos Modos Normais & Tutorial Apenas na 1a Vez do Facil (`src/game/rules.ts`, `src/components/RunnerCanvas.tsx`):
+  * Atualizado `getPostCutsceneTrafficGraceSeconds` (`3.2s` facil, `3.0s` medio, `2.8s` dificil, `2.6s` infinito, `2.45s` extremo), zeradas as ondas imediatas `initialSeeds` fora do extremo e bloqueado `trafficSpawnTimer` durante toda a cutscene de entrada.
+  * Adicionados `EASY_TUTORIAL_SEEN_STORAGE_KEY` e `isFirstTimeEasyTutorialEligible()` garantindo que o tutorial em camera lenta rode somente na primeira partida do modo Facil.
+- Pre-Carregamento Completo do Lobby, Telas de Carregamento 100% Opacas, Otimizacao de Cutscenes & Apresentacao Central de Trofeus (`src/components/RunnerCanvas.tsx`, `src/components/game/TropicalVilaRunner.tsx`):
+  * Ocultada a interface do Lobby e exibida cortina 100% opaca (`[data-testid="initial-scene-loading-overlay"]`) ate todos os pools pendentes (`leftHousePool`, `rightHousePool`, condominios, favelas), texturas e `renderer.compile()` terminarem antes do lobby aparecer.
+  * Atualizada a tela `[data-testid="prewarm-bot-overlay"]` para 100% opaca tematica por mapa com emblema orbital do Bot Renderizador 3D sem mostrar o menu atras e com transicao fluida ao entrar no jogo.
+  * Otimizada `allowLazyBuildThisFrame` durante cutscenes, removido `backdrop-filter: blur` de `@keyframes hardcoreRackFocus`, removidos codigo/arquivos mortos (`CarameloGameRunner.tsx`, construtores nao usados em `builders.ts`) e adicionado o destaque central cinematografico `[data-testid="trophy-unlock-showcase"]` ao conquistar novos trofeus.
+  * Adicionadas todas as traducoes nas 4 linguas (`pt`, `en`, `es`, `ja`) em `src/i18n/uiDictBatch4.ts`.
+================================================================================
+
+
+
+================================================================================
+42. OTIMIZACAO WEBGL 60 FPS, GARAGEM LEVE, CARREGAMENTO LIMPO BRASILEIRO, TEXTURA PIZZA, BRACO MOTOBOY, PULO UNICO, BOTAO VOLTAR & CORRECAO DO MAPA DA PRAIA/ORLA
+================================================================================
+Data da Atualizacao: 16/11/2026
+- Otimizacao Geral WebGL & HUD a Zero Re-renders por Segundo (`src/services/hudStore.ts`, `src/components/game/GameplayHudWidgets.tsx`, `src/components/game/TropicalVilaRunner.tsx`, `src/components/RunnerCanvas.tsx`, `src/services/motoModelLoader.ts`, `src/services/carameloModelLoader.ts`, `src/game/staticMeshBatcher.ts`):
+  * Isolada a atualizacao da HUD em `hudStore` para zero re-renders por segundo da arvore React principal durante a corrida, mescladas geometrias estaticas por material e otimizado o showroom da Garagem para eliminar quedas bruscas de FPS ao trocar motos, motoboys e caramelos.
+- Telas de Carregamento Clean com Fundo Brasileiro (`public/images/ui/loading_bg_brazil.jpg`, `src/components/game/TropicalVilaRunner.tsx`):
+  * Removidos o card quadrado pesado com borda marrom e textos excessivos de `initial-scene-loading-overlay` e `prewarm-bot-overlay`; aplicado fundo brasileiro em tela cheia com vinheta suave, titulo limpo, barra de progresso e porcentagem.
+- Nova Textura nas Caixas de Pizza e Encaixe na Palma da Mao (`public/images/ui/pizza_box_lid_brazilian.jpg`, `src/services/motoboyModelLoader.ts`, `src/services/motoModelLoader.ts`):
+  * Criada e integrada `getBrazilianPizzaBoxLidTexture()` nas caixas empilhadas/arremessadas no bau (`createSingleCartoonPizzaBoxMesh` e instanciador do caixote em `motoModelLoader.ts`) e em `heldPizzaProp`.
+  * Ancorada `heldPizzaProp` diretamente no centro real da palma (`wrist` -> `finger` em `update()`) e alinhada a normal da mao aberta.
+- Correcao da Torcao no Braco Direito do Motoboy (`src/services/motoboyModelLoader.ts`):
+  * Capturada a pose neutra T (`bindArmQuats`) para ossos dos bracos e salvos `shoulderLSeatQuat`/`elbowLSeatQuat`/`wristLSeatQuat` + lado direito, restaurando-os antes do `solveTwoBoneArmIK` em todo frame para zerar torcao acumulativa.
+  * Adicionado alinhamento anatomico de pronacao/supinacao usando os nos da mao (`Index1` e `Pinky1`) distribuido entre antebraco e punho.
+- Correcao do Pulo ao Segurar e Mover para os Lados (`src/components/RunnerCanvas.tsx`, `src/game/controlScheme.ts`, `src/game/controlScheme.test.ts`, `src/components/game/TropicalVilaRunner.tsx`):
+  * Removido `|| keysDown.jump` da checagem de re-pulo na aterrissagem (`RunnerCanvas.tsx`): segurar Pular agora realiza 1 unico arco longo e suave sem ficar quicando repetidamente ao tocar o chao.
+  * Ajustado `stepContinuousDragState` para impedir disparo acidental de pulo/rolamento em arrastos laterais largos em curva, com isolamento multitoque (`setPointerCapture` + `pointerId`) nos botoes PULAR, Esquerda e Direita.
+- Navegacao pelo Botao Voltar do Celular / Navegador (`src/game/backNavigation.ts`, `src/game/backNavigation.test.ts`, `src/components/game/TropicalVilaRunner.tsx`):
+  * Implementado controle via sentinela em `window.history` (`popstate`), `backbutton` e `Escape`: durante corrida abre a Pausa (`paused`), na pausa retoma, e em areas abertas (Garagem, Mapas, Configuracoes, Ranking, Trofeus, Galeria etc.) fecha a tela atual limpamente.
+- Correcao do Mapa da Praia/Orla & Remocao do Contador Visual de FPS (`src/components/RunnerCanvas.tsx`, `src/game/builders.ts`, `src/services/performanceProfiler.ts`, `src/components/game/TropicalVilaRunner.tsx`):
+  * Removidos `blownSandEffect` e `blownSandParticles` no mapa `praia` e ocultadas as particulas de areia em `buildHardcoreContinuousBeachStage`.
+  * Estendidos pista, calcadas e terreno esquerdo (`x <= -6.0`, preservando 100% da areia dourada a direita) ate o horizonte (`z = -215..-270`), ajustado `fog: true` e ancora `baseY: -1.4` nos condominios distantes (`buildCoastalHorizonCitySkyline`) e sincronizado `condoSlots` com `scaledHouseCullZ` para nao deixar objetos nem predios flutuando ao longe no preset Low.
+  * Removido o bloco visual do contador FPS (`MONITOR PRO DE PERFORMANCE (STATS-GL)`) das Configuracoes e desativada a exibicao automatica por `?perf=1` ou `localStorage` (`caramelo_perf_overlay` removido automaticamente no boot).
+- Validacao Completa:
+  * `npx tsc --noEmit`: 0 erros; `npx tsx --test` (todos os `*.test.ts`): **90/90 testes passando**; `npm run build` concluido; verificacao visual em Chromium (Desktop e Mobile, presets Low e High); pacote atualizado em `C:\Users\lexke\Desktop\Projetos_Jogos\caramelo_run_atualizado.zip`.
+================================================================================
+
+
+
+================================================================================
+43. OTIMIZACAO GPU CASCA FRONTAL (LIMBO ATRAS DAS CONSTRUCOES) & APK ANDROID OFFLINE
+================================================================================
+Data da Atualizacao: 16/11/2026
+- Novo Metodo de Otimizacao "Casca Frontal / Limbo Atrás" (`src/game/staticMeshBatcher.ts`, `src/game/staticMeshBatcher.test.ts`, `src/game/builders.ts`, `src/components/RunnerCanvas.tsx`):
+  * Criados `stripHiddenCorridorFacesFromGeometry()` e `stripHiddenCorridorFacesFromGroup()` em `src/game/staticMeshBatcher.ts` para descartar do buffer de indices triangulos traseiros, inferiores e voltados ao vazio atras das construcoes sem abrir buracos na vista da rua (suporte a geometrias indexadas e nao-indexadas, normais geometricas de faces frontais e normais de contorno `BackSide`, preservando linhas `LineSegments`, `InstancedMesh` e geometrias compartilhadas).
+  * Aplicado o corte traseiro/inferior apos `mergeStaticMeshesInGroup()` em `buildBrazilianHouse`, `buildHillsideFavelaCluster`, `buildHorizonCitySkyline`, `buildCoastalCondominiumBuilding`, `buildBeachfrontPropCluster` e `buildInfernoBurningRuinedHouseSlot` (`src/game/builders.ts`).
+  * Em `src/components/RunnerCanvas.tsx`, reduzida a largura da calcada da Favela de 22m para `10.5m` (`swOffsetX = 11.40`), removida a face inferior das calcadas e meios-fios, e removido o plano gigante de terreno `260m` de fundo (`terrainMesh`) na Favela/Vila (mantido no Inferno e preservada a areia da Praia), deixando limbo atras das fileiras sem perda visual.
+  * Benchmark comparativo Chromium headless apos a otimizacao (`CONSOLE_ERRORS: []`): Menu Low `136.860 -> 114.481` triangulos (`1% low` de `36.7 -> 49.3 FPS`); Garagem Low `31.3 -> 44.1 FPS` medios; Gameplay Caramelo Low `254.753 -> 193.288` triangulos (`-24,1%`); Gameplay Moto Low `259.570 -> 236.612` triangulos a `59.9 FPS` medios (`1% low` `31.8 -> 46.5 FPS`); Caramelo High `347.534 -> 299.880` triangulos a `59.9 FPS` medios (`1% low` `22.3 -> 52.8 FPS`); Mobile Low `244.032 -> 216.548` triangulos a `59.9 FPS` medios (`1% low` `25.2 -> 44.3 FPS`).
+- Empacotamento APK Android Nativo 100% Offline com Aceleracao Hardware (`com.caramelorun.game`):
+  * Construido APK Android assinado (`minSdk 26`, `targetSdk 34`, `146.34 MB`) embarcando todo o bundle `dist/` em `assets/www/` via `WebViewClient.shouldInterceptRequest` em `https://caramelo.app/?view=game` com `hardwareAccelerated="true"`, `largeHeap="true"`, `LAYER_TYPE_HARDWARE`, `RENDERER_PRIORITY_IMPORTANT`, tela cheia imersiva e integracao com o botao Voltar (`backbutton`).
+  * Disponibilizado em `C:\Users\lexke\Desktop\Projetos_Jogos\caramelo_run_mobile.apk` e no servidor local `/download/caramelo-run.apk`.
+- Validacao Completa:
+  * `npx tsc --noEmit`: 0 erros; `npx tsx --test` (todos os `*.test.ts`): **91/91 testes passando**; `npm run build` concluido; pacote ZIP organizado atualizado em `C:\Users\lexke\Desktop\Projetos_Jogos\caramelo_run_atualizado.zip`.
+================================================================================
+
+
+
+================================================================================
+44. COTACAO UNIFICADA OSSOCOIN (R$ 0,50), COMPRA AVULSA NA LOJA, BANCO MYSQL LARAGON, CORRECAO DA TELA PRETA (3001) & ROLAGEM NO MENU INICIAL
+================================================================================
+Data da Atualizacao: 01/12/2026
+- Nova Cotacao Unificada do OssoCoin — 1 OssoCoin = R$ 0,50 (`src/data/currencyConfig.ts`, `src/data/initialData.ts`, `src/components/shop/SkinStorePage.tsx`, `src/components/player/PlayerProfileView.tsx`, `src/components/admin/FinanceTab.tsx`, `src/components/admin/EconomyTab.tsx`, `src/services/storageService.ts`, `server/services/asaasService.ts`):
+  * Criado `src/data/currencyConfig.ts` centralizando `OSSO_COIN_BRL_VALUE = 0.50`, `OSSO_COINS_PER_BRL`, `brlToOssoCoins()`, `ossoCoinsToBrl()` e `formatBrl()`.
+  * Atualizados os pacotes fixos PIX mantendo as quantidades de OssoCoins e recalculando o valor em reais: `5.000 OssoCoins` (`R$ 2.500,00`), `15.000 OssoCoins` (`R$ 7.500,00`) e `50.000 OssoCoins` (`R$ 25.000,00`) em `SkinStorePage.tsx`; `10.000 OssoCoins` (`R$ 5.000,00`) em `PlayerProfileView.tsx`; e simulacao PIX Admin `1.500 OssoCoins` (`R$ 750,00`) em `FinanceTab.tsx`.
+  * Recalculados os precos em OssoCoins de todas as 13 skins oficiais em `INITIAL_SKINS` e no SQL de referencia `PHPMYADMIN_SQL_SCHEMA` (`src/data/initialData.ts`) via `brlToOssoCoins(precoReais)` (`0` a `50` OssoCoins), alem de sincronizacao automatica ao editar/criar skins em `EconomyTab.tsx`.
+  * Ajustada `getSkinPurchaseCost()` em `src/services/storageService.ts` para cobrar diretamente em `ossoCoins` quando `precoNotas10/50/100` nao estiver definido, e adicionada migracao automatica de cache `localStorage` (`caramelo_currency_rate_050_v1`).
+  * Atualizada a conversao do webhook/cobranca Asaas PIX (`server/services/asaasService.ts`) de `Math.round(req.amount * 100)` para `brlToOssoCoins(req.amount)` (2 OssoCoins por R$ 1,00).
+- Compra Avulsa de OssoCoins na Loja (`src/components/shop/SkinStorePage.tsx`):
+  * Adicionada abaixo dos pacotes fixos na secao `#pacotes-pix` a barra de **COMPRA AVULSA** seguindo o estilo visual do portal (`rio-emerald-card` + `rio-cta-gold`).
+  * Permite ao jogador digitar a quantidade desejada de OssoCoins (`1` a `9.999.999`), calcula automaticamente o preco em reais em tempo real (`ossoCoinsToBrl` / `formatBrl`) e abre o `PixCheckoutModal` (`tipoItem: 'PACOTE_MOEDAS'`) com credito exato pelo backend Asaas.
+- Banco de Dados MySQL (Laragon), Seed Idempotente & SQLite (`server/syncSkins.ts`, `server/seed.ts`, `server/index.ts`, `prisma/dev.db`, `package.json`):
+  * Criado helper `syncInitialSkins()` (`server/syncSkins.ts`) com `prisma.skin.upsert` para inserir ou atualizar os precos das 13 skins tanto em `server/seed.ts` quanto em `POST /api/seed` (`server/index.ts`), adicionando `import 'dotenv/config'` em ambos.
+  * Adicionado `--external:dotenv` no script `build` do `package.json` para evitar erro `Dynamic require of "fs"` no bundle ESM `server.js`.
+  * Criado e populado o banco MySQL `viralata_run_db` no Laragon (`localhost:3306`) via `npx prisma db push` + `npm run db:seed` (13 skins atualizadas + 10 usuarios), e atualizados os registros da tabela `Skin` em `prisma/dev.db`.
+- Correcao da Tela Preta na Porta 3001 & Cache do Service Worker (`src/components/home/HomePage.tsx`, `src/App.tsx`, `public/sw.js`):
+  * Corrigido o carregamento do leaderboard em `HomePage.tsx` para usar `apiService.getLeaderboard()` (formatando `stats` e `inventarioSkinIds` com `formatDbUser`), eliminando o crash em `top1.stats.maiorPontuacao` quando conectado ao backend + MySQL na porta `3001`.
+  * Envolvido o portal principal com `<ErrorBoundary>` em `src/App.tsx` e atualizado `public/sw.js` para `caramelo-run-v1.0.4` com estrategia *Network First* para navegacao HTML (`/` e `/index.html`).
+- Rolagem Vertical no Menu Inicial do Jogo (`src/components/game/TropicalVilaRunner.tsx`):
+  * Removidos `lg:overflow-hidden` e `pointer-events-none` do container de rolagem da tela inicial (`IDLE`), mantendo o fundo atmosferico fixo e habilitando `overflow-y-auto` + `touchAction: 'pan-y'` para rolar livremente ate a barra de dificuldades e os botoes inferiores em qualquer resolucao.
+- Validacao Completa (`src/services/storageService.test.ts`, `src/game/powersCatalog.test.ts`):
+  * Adicionado teste unitario da nova cotacao `R$ 0,50`, consistencia de `INITIAL_SKINS` e `getSkinPurchaseCost()` em `src/services/storageService.test.ts`.
+  * `npx tsc --noEmit`: 0 erros; `npx tsx --test src/services/storageService.test.ts src/game/powersCatalog.test.ts`: **9/9 testes passando**; `npm run build` (`vite build` + `server.js` `42.0kb`) concluido; ambiente ativo em `http://localhost:3000` (Vite dev) e `http://localhost:3001` (`node server.js` integrado ao MySQL do Laragon).
+================================================================================
