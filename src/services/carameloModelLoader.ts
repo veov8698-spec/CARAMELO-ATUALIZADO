@@ -962,6 +962,19 @@ export async function createCarameloInstance(
   const materialsToDispose: THREE.Material[] = [];
   const skinnedMeshes: THREE.SkinnedMesh[] = [];
   const staticMeshes: THREE.Mesh[] = [];
+  const mudColorEntries: Array<{ mat: THREE.MeshToonMaterial; base: THREE.Color }> = [];
+  const _mudCoatColor = new THREE.Color(0x5c3c1e);
+  let lastMudLevel = -1;
+  const setMudLevel = (level01: number) => {
+    const clamped = THREE.MathUtils.clamp(level01, 0, 1);
+    if (Math.abs(clamped - lastMudLevel) < 0.015) return;
+    lastMudLevel = clamped;
+    const blend = clamped * 0.44; // sujeira de barro suave preservando a pelagem/skin do Caramelo
+    for (let i = 0; i < mudColorEntries.length; i++) {
+      const e = mudColorEntries[i];
+      e.mat.color.copy(e.base).lerp(_mudCoatColor, blend);
+    }
+  };
   const gradientMap = getCarameloCartoonGradientMap();
   const diaboWingUniforms = {
     uWingFlapAngle: { value: 0.0 },
@@ -2012,19 +2025,6 @@ export async function createCarameloInstance(
   };
 
   let sadSitFactor = 0;
-  const mudColorEntries: Array<{ mat: THREE.MeshToonMaterial; base: THREE.Color }> = [];
-  const _mudCoatColor = new THREE.Color(0x5c3c1e);
-  let lastMudLevel = -1;
-  const setMudLevel = (level01: number) => {
-    const clamped = THREE.MathUtils.clamp(level01, 0, 1);
-    if (Math.abs(clamped - lastMudLevel) < 0.015) return;
-    lastMudLevel = clamped;
-    const blend = clamped * 0.44; // sujeira de barro suave preservando a pelagem/skin do Caramelo
-    for (let i = 0; i < mudColorEntries.length; i++) {
-      const e = mudColorEntries[i];
-      e.mat.color.copy(e.base).lerp(_mudCoatColor, blend);
-    }
-  };
 
   const setSadSitPose = (factor01: number) => {
     sadSitFactor = THREE.MathUtils.clamp(factor01, 0, 1);
