@@ -1343,6 +1343,7 @@ export const TropicalVilaRunner: React.FC<TropicalVilaRunnerProps> = ({
         window.clearTimeout(initialLoaderTimerRef.current);
         initialLoaderTimerRef.current = null;
       }
+      // Timeout de segurança: nunca trava o loader inicial indefinidamente (ex.: 55% em WebGL lento)
       setShowInitialLoader(true);
     }
     if (active3DMapId !== 'inferno') return;
@@ -2005,6 +2006,16 @@ export const TropicalVilaRunner: React.FC<TropicalVilaRunnerProps> = ({
       }, 120);
     }, 360);
   }, []);
+
+  useEffect(() => {
+    if (!showInitialLoader || isSceneReady) return;
+    const safetyId = window.setTimeout(() => {
+      if (!isSceneReadyRef.current) {
+        handleSceneReady();
+      }
+    }, 4200);
+    return () => window.clearTimeout(safetyId);
+  }, [showInitialLoader, isSceneReady, handleSceneReady]);
 
   const activeUnlockedTrophyId = trophyUnlockQueue[0]?.id ?? null;
   useEffect(() => {
@@ -2696,6 +2707,9 @@ export const TropicalVilaRunner: React.FC<TropicalVilaRunnerProps> = ({
         }
         mapLoadTimersRef.current = [];
         pendingPrewarmRef.current = null;
+        isSceneReadyRef.current = true;
+        setIsSceneReady(true);
+        setShowInitialLoader(false);
         setMapLoadingState((prev) =>
           prev
             ? {
@@ -2728,7 +2742,7 @@ export const TropicalVilaRunner: React.FC<TropicalVilaRunnerProps> = ({
           pendingPrewarmRef.current.completed = true;
           pendingPrewarmRef.current.finish();
         }
-      }, 6500);
+      }, 3800);
 
       mapLoadTimersRef.current = [safetyTimer];
     },
@@ -8441,7 +8455,16 @@ export const TropicalVilaRunner: React.FC<TropicalVilaRunnerProps> = ({
                     )}
                     {selectedMapId !== 'inferno' && (
                       <button type="button" onClick={() => beginMapLoadAndStart(selectedMapId)} className="ml-auto px-4 py-1.5 rounded-xl cartoon-btn-green font-black text-xs uppercase tracking-wider flex items-center gap-1 cursor-pointer">
-                        <Play className="w-3.5 h-3.5 fill-current" /> {tr('JOGAR MAPA SELECIONADO')}
+                        <Play className="w-3.5 h-3.5 fill-current" />{' '}
+                        {tr(
+                          getBrasilMap(selectedMapId)?.title
+                            ? `JOGAR ${getBrasilMap(selectedMapId)!.title}`
+                            : selectedMapId === 'praia'
+                            ? 'JOGAR ORLA DE COPACABANA'
+                            : selectedMapId === 'favela'
+                            ? 'JOGAR RIO CLÁSSICO'
+                            : 'JOGAR MAPA SELECIONADO',
+                        )}
                       </button>
                     )}
                   </div>
@@ -9503,10 +9526,10 @@ export const TropicalVilaRunner: React.FC<TropicalVilaRunnerProps> = ({
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                       <div className="cartoon-wood-plank p-2.5 rounded-2xl flex flex-col items-center justify-center text-center">
                         <span className="text-[9px] font-black uppercase text-amber-100/90 tracking-wider">
-                          {tr('OSSOS NA CORRIDA')}
+                          {tr('MOEDAS NA CORRIDA')}
                         </span>
                         <span className="text-xl sm:text-2xl font-black text-[#fef08a] font-mono leading-tight mt-0.5 cartoon-text-outline">
-                          {finalSummary.bonesCollected ?? 0} 🦴
+                          {finalSummary.coins ?? 0} 🪙
                         </span>
                       </div>
 

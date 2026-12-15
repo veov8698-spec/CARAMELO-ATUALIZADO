@@ -344,7 +344,7 @@ function createAnimalOutlineMaterial(
       `#include <begin_vertex>
       ${gatorChunk}
       {
-        vec3 safeN = length(aAnimalOutlineN) > 0.001 ? normalize(aAnimalOutlineN) : normalize(objectNormal);
+        vec3 safeN = length(aAnimalOutlineN) > 0.001 ? normalize(aAnimalOutlineN) : vec3(0.0, 1.0, 0.0);
         transformed += safeN * (${extStr});
       }`,
     );

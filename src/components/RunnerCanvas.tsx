@@ -633,8 +633,10 @@ export const RunnerCanvas: React.FC<RunnerCanvasProps> = React.memo(({
     camera.lookAt(0, 2.1, -36);
     scene.add(camera);
 
-    // Pré-carrega modelos 3D animados de animais (Jacaré, Araras 1 & 2, Abutre, Lagarto)
-    preloadAnimalsForMap(mapId);
+    // Pré-carrega modelos 3D animados de animais após o boot crítico da cena (evita competir com GPU/rede no 55%)
+    const animalPreloadTimerId = window.setTimeout(() => {
+      if (!isDisposed) preloadAnimalsForMap(mapId);
+    }, 750);
 
     // Lagarto 3D cômico montado no vidro da câmera (barriga virada para os espectadores, olha e pula pro mato!)
     const cameraLizardRig = new THREE.Group();
@@ -4855,7 +4857,6 @@ export const RunnerCanvas: React.FC<RunnerCanvasProps> = React.memo(({
       for (let i = 0; i < cashStackPool.length; i++) {
         eraseCashStack(cashStackPool[i]);
       }
-      if (playModeRef.current !== 'moto' && difficultyRef.current !== 'infinite') return;
       spawnStreetCashStack(-20.0);
       spawnStreetCashStack(-42.0);
       spawnStreetCashStack(-64.0);
@@ -4990,16 +4991,11 @@ export const RunnerCanvas: React.FC<RunnerCanvasProps> = React.memo(({
     };
 
     const seedInitialDogCollectibles = () => {
+      // Modo Caramelo usa exclusivamente moedas na pista (zero ossos/carnes espalhados na rua)
       for (let i = 0; i < whiteBonePool.length; i++) eraseWhiteBone(whiteBonePool[i]);
       for (let i = 0; i < redMeatPool.length; i++) eraseRedMeat(redMeatPool[i]);
-      if (playModeRef.current !== 'caramelo') return;
-      spawnStreetWhiteBones(-22.0);
-      spawnStreetWhiteBones(-44.0);
-      spawnStreetWhiteBones(-66.0);
-      spawnStreetWhiteBones(-88.0);
-      spawnStreetRedMeat(-54.0);
-      boneSpawnTimer = 0.65;
-      meatSpawnTimer = 8.5;
+      boneSpawnTimer = 99999;
+      meatSpawnTimer = 99999;
     };
 
     // Spawner justo de ondas na contramão (sempre garante pelo menos 1 faixa livre para desvio!)
@@ -5646,7 +5642,11 @@ export const RunnerCanvas: React.FC<RunnerCanvasProps> = React.memo(({
       }
       seedInitialCashStacks();
       seedInitialDogCollectibles();
-      seedInitialManholes();
+      if (!isBrasil) {
+        seedInitialManholes();
+      } else {
+        for (let i = 0; i < manholePool.length; i++) eraseManhole(manholePool[i]);
+      }
       seedInitialPizzaZones();
       const isPlayingOrPaused = phaseRef.current === 'playing' || phaseRef.current === 'paused';
       if (phaseRef.current === 'playing') {
@@ -7077,8 +7077,8 @@ export const RunnerCanvas: React.FC<RunnerCanvasProps> = React.memo(({
       }
       const now = performance.now();
 
-      // Economia extrema de GPU/CPU quando um modal opaco cobre o Menu (Garagem, Mapas, Config, Ranking)
-      if (suspendRenderRef.current && phaseRef.current === 'title') {
+      // Economia extrema de GPU/CPU quando um modal opaco cobre o Menu (somente após o scene ready inicial!)
+      if (suspendRenderRef.current && phaseRef.current === 'title' && hasNotifiedSceneReady) {
         suspendTimeoutId = window.setTimeout(() => {
           suspendTimeoutId = 0;
           if (!isDisposed) {
@@ -8586,110 +8586,110 @@ export const RunnerCanvas: React.FC<RunnerCanvasProps> = React.memo(({
             }
 
             // =========================================================================
-            // ITEM 3: COLETÁVEIS COM ATRAÇÃO MAGNÉTICA E SEM BARRAS/FAIXAS PRETAS!
+            // ITEM 3: COLETÁVEIS (MOEDAS EM AMBOS OS MODOS, COM ATRAÇÃO MAGNÉTICA!)
             // =========================================================================
-            if (isMotoMode || difficultyRef.current === 'infinite') {
-              cashSpawnTimer -= simDt;
-              if (cashSpawnTimer <= 0) {
-                spawnStreetCashStack();
-                cashSpawnTimer =
-                  difficultyRef.current === 'infinite'
-                    ? 0.42 + Math.random() * 0.28
-                    : 0.62 + Math.random() * 0.45;
+            cashSpawnTimer -= simDt;
+            if (cashSpawnTimer <= 0) {
+              spawnStreetCashStack();
+              cashSpawnTimer =
+                difficultyRef.current === 'infinite'
+                  ? 0.42 + Math.random() * 0.28
+                  : 0.62 + Math.random() * 0.45;
+            }
+
+            for (let i = 0; i < cashStackPool.length; i++) {
+              const stack = cashStackPool[i];
+              if (!stack.inUse) continue;
+              if (difficultyRef.current === 'infinite' && stack.denomination !== 10 && stack.denomination !== 50) {
+                eraseCashStack(stack);
+                continue;
+              }
+              stack.z += moveZ;
+              if (stack.z > 4.2 && !stack.attracting) {
+                eraseCashStack(stack);
+                continue;
               }
 
-              for (let i = 0; i < cashStackPool.length; i++) {
-                const stack = cashStackPool[i];
-                if (!stack.inUse) continue;
-                if (difficultyRef.current === 'infinite' && stack.denomination !== 10 && stack.denomination !== 50) {
-                  eraseCashStack(stack);
-                  continue;
-                }
-                stack.z += moveZ;
-                if (stack.z > 4.2 && !stack.attracting) {
-                  eraseCashStack(stack);
-                  continue;
-                }
+              if (
+                magnetBuffTimer > 0 &&
+                !stack.attracting &&
+                stack.z >= -16.5 &&
+                stack.z <= 2.4 &&
+                Math.abs(playerState.x - stack.x) < 6.8
+              ) {
+                stack.attracting = true;
+              }
 
-                if (
-                  magnetBuffTimer > 0 &&
-                  !stack.attracting &&
-                  stack.z >= -16.5 &&
-                  stack.z <= 2.4 &&
-                  Math.abs(playerState.x - stack.x) < 6.8
-                ) {
-                  stack.attracting = true;
+              if (stack.attracting) {
+                const prevCx = stack.x;
+                const prevCy = stack.y;
+                const prevCz = stack.z;
+                const pullLerp = Math.min(1, 16.5 * simDt);
+                stack.x = THREE.MathUtils.lerp(stack.x, playerState.x, pullLerp);
+                stack.z = THREE.MathUtils.lerp(stack.z, 0.0, pullLerp);
+                stack.y = THREE.MathUtils.lerp(stack.y, playerState.y + 0.85, pullLerp);
+                if (magnetBuffTimer > 0 && Math.hypot(playerState.x - prevCx, prevCz) > 0.2) {
+                  spawnMagnetTrailSegment(
+                    prevCx,
+                    prevCy + 0.42,
+                    prevCz,
+                    playerState.x,
+                    playerState.y + 0.85,
+                    0.0,
+                    0xfde047,
+                    0x38bdf8,
+                    2
+                  );
                 }
+              } else {
+                stack.y = 0;
+              }
 
-                if (stack.attracting) {
-                  const prevCx = stack.x;
-                  const prevCy = stack.y;
-                  const prevCz = stack.z;
-                  const pullLerp = Math.min(1, 16.5 * simDt);
-                  stack.x = THREE.MathUtils.lerp(stack.x, playerState.x, pullLerp);
-                  stack.z = THREE.MathUtils.lerp(stack.z, 0.0, pullLerp);
-                  stack.y = THREE.MathUtils.lerp(stack.y, playerState.y + 0.85, pullLerp);
-                  if (magnetBuffTimer > 0 && Math.hypot(playerState.x - prevCx, prevCz) > 0.2) {
-                    spawnMagnetTrailSegment(
-                      prevCx,
-                      prevCy + 0.42,
-                      prevCz,
-                      playerState.x,
-                      playerState.y + 0.85,
-                      0.0,
-                      0xfde047,
-                      0x38bdf8,
-                      2
-                    );
-                  }
+              stack.visible = stack.z >= maxVisibleVehicleZ && inspectedId === null;
+              stack.spinY += (stack.attracting ? 12.0 : 2.6) * simDt;
+              stack.holderY = stack.attracting
+                ? 0.1
+                : 0.5 + Math.sin(elapsed * 4.4 + stack.phaseOffset) * 0.075;
+
+              // Coleta estrita normal OU coleta magnética quando o Ímã 3D atrai a moeda até o corredor!
+              const magnetPickupHit =
+                stack.attracting &&
+                Math.abs(playerState.x - stack.x) < 0.85 &&
+                Math.abs(stack.z) < 0.96;
+              if (
+                magnetPickupHit ||
+                (Math.abs(playerState.x - stack.x) < 0.72 &&
+                  Math.abs(stack.z) < 0.94 &&
+                  playerState.y < 1.25)
+              ) {
+                const rawDenom = stack.denomination;
+                const collectedDenom: CashDenomination =
+                  difficultyRef.current === 'infinite'
+                    ? rawDenom === 50
+                      ? 50
+                      : 10
+                    : rawDenom;
+                const sx = stack.x;
+                const sz = stack.z;
+                eraseCashStack(stack);
+                registerSequentialPickup();
+                sound.playCashMagnetCollect(collectedDenom);
+                triggerCashPickupBurst(sx, 0.68, sz, collectedDenom);
+                if (isMotoMode) {
+                  playerMotoInstance?.triggerRiderCashFlash(getDenomVisualHex(collectedDenom), 0.75);
                 } else {
-                  stack.y = 0;
+                  leadCaramelo?.triggerBonePuff();
+                  carameloStamina = Math.min(100, carameloStamina + 7);
+                  chasePressure = Math.min(1, chasePressure + 0.055);
                 }
-
-                stack.visible = stack.z >= maxVisibleVehicleZ && inspectedId === null;
-                stack.spinY += (stack.attracting ? 12.0 : 2.6) * simDt;
-                stack.holderY = stack.attracting
-                  ? 0.1
-                  : 0.5 + Math.sin(elapsed * 4.4 + stack.phaseOffset) * 0.075;
-
-                // Coleta estrita normal OU coleta magnética quando o Ímã 3D atrai a moeda até o corredor!
-                const magnetPickupHit =
-                  stack.attracting &&
-                  Math.abs(playerState.x - stack.x) < 0.85 &&
-                  Math.abs(stack.z) < 0.96;
-                if (
-                  magnetPickupHit ||
-                  (Math.abs(playerState.x - stack.x) < 0.72 &&
-                    Math.abs(stack.z) < 0.94 &&
-                    playerState.y < 1.25)
-                ) {
-                  const rawDenom = stack.denomination;
-                  const collectedDenom: CashDenomination =
-                    difficultyRef.current === 'infinite'
-                      ? rawDenom === 50
-                        ? 50
-                        : 10
-                      : rawDenom;
-                  const sx = stack.x;
-                  const sz = stack.z;
-                  eraseCashStack(stack);
-                  registerSequentialPickup();
-                  sound.playCashMagnetCollect(collectedDenom);
-                  triggerCashPickupBurst(sx, 0.68, sz, collectedDenom);
-                  if (isMotoMode) {
-                    playerMotoInstance?.triggerRiderCashFlash(getDenomVisualHex(collectedDenom), 0.75);
-                  } else {
-                    leadCaramelo?.triggerBonePuff();
-                  }
-                  cameraTrauma = Math.max(cameraTrauma, collectedDenom >= 100 ? 0.09 : 0.04);
-                  playerState = {
-                    ...playerState,
-                    coins: playerState.coins + 1,
-                    score: playerState.score + collectedDenom * 2 * Math.max(playerState.combo, pickupComboCount),
-                  };
-                  onCashCollectedRef.current?.(collectedDenom, collectedDenom);
-                  emitHud(true);
-                }
+                cameraTrauma = Math.max(cameraTrauma, collectedDenom >= 100 ? 0.09 : 0.04);
+                playerState = {
+                  ...playerState,
+                  coins: playerState.coins + 1,
+                  score: playerState.score + collectedDenom * 2 * Math.max(playerState.combo, pickupComboCount),
+                };
+                onCashCollectedRef.current?.(collectedDenom, collectedDenom);
+                emitHud(true);
               }
             }
 
@@ -9037,150 +9037,12 @@ export const RunnerCanvas: React.FC<RunnerCanvasProps> = React.memo(({
                 pizzaZonePool[i].rig.root.visible = false;
               }
 
-              // Modo Caramelo: Ossos Brancos Cartoon com Atração Magnética + Carne Vermelha Estratégica!
-              boneSpawnTimer -= simDt;
-              if (boneSpawnTimer <= 0) {
-                spawnStreetWhiteBones();
-                boneSpawnTimer =
-                  difficultyRef.current === 'infinite'
-                    ? 0.36 + Math.random() * 0.25
-                    : 0.62 + Math.random() * 0.44;
-              }
-
+              // Modo Caramelo: sem ossos/carnes na pista — apenas as moedas coletáveis (+ imã/coração universais)!
               for (let i = 0; i < whiteBonePool.length; i++) {
-                const b = whiteBonePool[i];
-                if (!b.inUse) continue;
-                b.z += moveZ;
-                if (b.z > 4.2 && !b.attracting) {
-                  eraseWhiteBone(b);
-                  continue;
-                }
-
-                const magnetPullActive = magnetBuffTimer > 0;
-                const boneTriggerZ = magnetPullActive ? -18.0 : -5.6;
-                const boneTriggerX = magnetPullActive ? 7.2 : 2.35;
-                if (
-                  !b.attracting &&
-                  b.z >= boneTriggerZ &&
-                  b.z <= 2.4 &&
-                  Math.abs(playerState.x - b.x) < boneTriggerX &&
-                  (magnetPullActive || playerState.y < 1.8)
-                ) {
-                  b.attracting = true;
-                }
-
-                if (b.attracting) {
-                  const prevBx = b.x;
-                  const prevBy = b.y;
-                  const prevBz = b.z;
-                  const pullLerp = Math.min(1, (magnetPullActive ? 22.0 : 18.5) * simDt);
-                  b.x = THREE.MathUtils.lerp(b.x, playerState.x, pullLerp);
-                  b.z = THREE.MathUtils.lerp(b.z, 0.0, pullLerp);
-                  b.y = THREE.MathUtils.lerp(b.y, playerState.y + 0.62, pullLerp);
-                  if (magnetPullActive && Math.hypot(playerState.x - prevBx, prevBz) > 0.2) {
-                    spawnMagnetTrailSegment(
-                      prevBx,
-                      prevBy + 0.36,
-                      prevBz,
-                      playerState.x,
-                      playerState.y + 0.62,
-                      0.0,
-                      0xfffbeb,
-                      0x38bdf8,
-                      2
-                    );
-                  }
-                }
-
-                const rY = b.attracting ? b.y : 0;
-                b.visible = b.z >= maxVisibleVehicleZ && inspectedId === null;
-                b.spinY += (b.attracting ? 15.0 : 2.8) * simDt;
-                b.spinYOffset = b.attracting
-                  ? 0.12
-                  : 0.5 + Math.sin(elapsed * 4.6 + b.phaseOffset) * 0.08;
-
-                // Coleta magnética do Osso Branco: desaparece com partículas + som específico!
-                if (
-                  (b.attracting &&
-                    Math.abs(playerState.x - b.x) < 0.75 &&
-                    Math.abs(b.z) < 0.95) ||
-                  (Math.abs(playerState.x - b.x) < 1.25 &&
-                    Math.abs(b.z) < 1.45 &&
-                    playerState.y < 1.6)
-                ) {
-                  const bx = b.x;
-                  const bz = b.z;
-                  eraseWhiteBone(b);
-                  registerSequentialPickup();
-                  sound.playBoneMagnetCollect();
-                  leadCaramelo?.triggerBonePuff();
-                  triggerCustomColorBurst(bx, 0.56, bz, 0xfefce8, 0xfde047, 12);
-                  bonesCollectedRun += 1;
-                  carameloStamina = Math.min(100, carameloStamina + 7);
-                  chasePressure = Math.min(1, chasePressure + 0.06);
-                  playerState = {
-                    ...playerState,
-                    coins: playerState.coins + 1,
-                    score: playerState.score + 85 * Math.max(playerState.combo, pickupComboCount),
-                  };
-                  onBoneCollectedRef.current?.(
-                    difficultyRef.current === 'infinite' ? 10 : 40,
-                    'bone',
-                  );
-                  emitHud(true);
-                }
+                if (whiteBonePool[i].inUse) eraseWhiteBone(whiteBonePool[i]);
               }
-
-              meatSpawnTimer -= simDt;
-              if (meatSpawnTimer <= 0) {
-                spawnStreetRedMeat();
-                meatSpawnTimer = 9.2 + Math.random() * 4.5;
-              }
-
               for (let i = 0; i < redMeatPool.length; i++) {
-                const m = redMeatPool[i];
-                if (!m.inUse) continue;
-                m.z += moveZ;
-                if (m.z > 4.2) {
-                  eraseRedMeat(m);
-                  continue;
-                }
-
-                m.root.position.set(m.x, 0, m.z);
-                m.root.rotation.x = 0;
-                m.root.visible = m.z >= maxVisibleVehicleZ && inspectedId === null;
-
-                m.spinVisual.rotation.y = elapsed * 2.2 + m.phaseOffset;
-                m.spinVisual.position.y =
-                  0.55 + Math.sin(elapsed * 4.0 + m.phaseOffset) * 0.09;
-
-                // Coleta da Carne Vermelha: Estamina 100% + Forte Aumento Temporário de Velocidade!
-                if (
-                  Math.abs(playerState.x - m.x) < 1.32 &&
-                  Math.abs(m.z) < 1.5 &&
-                  playerState.y < 1.65
-                ) {
-                  const mx = m.x;
-                  const mz = m.z;
-                  eraseRedMeat(m);
-                  registerSequentialPickup();
-                  carameloStamina = 100;
-                  meatBoostTimer = 4.2;
-                  chasePressure = Math.min(1, chasePressure + 0.36);
-                  sound.playMeatPowerup();
-                  triggerCustomColorBurst(mx, 0.62, mz, 0xdc2626, 0xfde047, 16);
-                  cameraTrauma = Math.max(cameraTrauma, 0.28);
-                  playerState = {
-                    ...playerState,
-                    coins: playerState.coins + 2,
-                    score: playerState.score + 220 * Math.max(playerState.combo, pickupComboCount),
-                  };
-                  onBoneCollectedRef.current?.(
-                    difficultyRef.current === 'infinite' ? 50 : 90,
-                    'meat',
-                  );
-                  emitHud(true);
-                }
+                if (redMeatPool[i].inUse) eraseRedMeat(redMeatPool[i]);
               }
             }
 
@@ -13044,7 +12906,7 @@ export const RunnerCanvas: React.FC<RunnerCanvasProps> = React.memo(({
         !hasPendingLazyScene() &&
         playerMotoInstance !== null &&
         leadCaramelo !== null &&
-        trafficPool.length > 0
+        (isBrasil || trafficPool.length > 0)
       ) {
         if (warmupTexQueue === null) {
           const warmupTexSet = new Set<THREE.Texture>();
@@ -13073,26 +12935,30 @@ export const RunnerCanvas: React.FC<RunnerCanvasProps> = React.memo(({
           for (const g of wallSegmentPool) collectObjectTextures(g);
           for (const g of beachClusterPool) collectObjectTextures(g);
           for (const s of condoSlots) collectObjectTextures(s.mesh);
-          for (const f of favelaPairs) {
-            collectObjectTextures(f.leftFavela);
-            collectObjectTextures(f.rightFavela);
+          if (isBrasil && brasilWorld) {
+            collectObjectTextures(brasilWorld.root);
+          } else {
+            for (const f of favelaPairs) {
+              collectObjectTextures(f.leftFavela);
+              collectObjectTextures(f.rightFavela);
+            }
+            for (const p of polePairs) {
+              collectObjectTextures(p.leftPole);
+              collectObjectTextures(p.rightPole);
+            }
+            for (const b of billboardPairs) {
+              collectObjectTextures(b.leftBillboard);
+              collectObjectTextures(b.rightBillboard);
+            }
+            for (const o of orelhaoPairs) {
+              collectObjectTextures(o.leftOrelhao);
+              collectObjectTextures(o.rightOrelhao);
+            }
+            for (const sc of sidewalkCaramelos) {
+              collectObjectTextures(sc.root);
+            }
+            collectObjectTextures(horizonSkyline.group);
           }
-          for (const p of polePairs) {
-            collectObjectTextures(p.leftPole);
-            collectObjectTextures(p.rightPole);
-          }
-          for (const b of billboardPairs) {
-            collectObjectTextures(b.leftBillboard);
-            collectObjectTextures(b.rightBillboard);
-          }
-          for (const o of orelhaoPairs) {
-            collectObjectTextures(o.leftOrelhao);
-            collectObjectTextures(o.rightOrelhao);
-          }
-          for (const sc of sidewalkCaramelos) {
-            collectObjectTextures(sc.root);
-          }
-          collectObjectTextures(horizonSkyline.group);
           collectObjectTextures(playerMotoInstance.root);
           collectObjectTextures(leadCaramelo.root);
           collectObjectTextures(rescueHeliRig.root);
@@ -13106,19 +12972,20 @@ export const RunnerCanvas: React.FC<RunnerCanvasProps> = React.memo(({
           collectObjectTextures(magnetTrailInstanced);
           collectObjectTextures(waterSplashInstanced);
           collectObjectTextures(atmosGroup);
-          const collectedTrafficDefs = new Set<string>();
-          for (const v of trafficPool) {
-            if (!collectedTrafficDefs.has(v.def.id)) {
-              collectedTrafficDefs.add(v.def.id);
-              collectObjectTextures(v.root);
+          if (!isBrasil) {
+            const collectedTrafficDefs = new Set<string>();
+            for (const v of trafficPool) {
+              if (!collectedTrafficDefs.has(v.def.id)) {
+                collectedTrafficDefs.add(v.def.id);
+                collectObjectTextures(v.root);
+              }
             }
+            collectObjectTextures(manholePool[0]?.rig.root);
+            collectObjectTextures(pizzaZonePool[0]?.rig.root);
+            collectObjectTextures(flyingPizzaBoxMesh);
           }
-          collectObjectTextures(manholePool[0]?.rig.root);
-          collectObjectTextures(pizzaZonePool[0]?.rig.root);
-          collectObjectTextures(redMeatPool[0]?.root);
           collectObjectTextures(heartPickupPool[0]?.root);
           collectObjectTextures(magnetPickupPool[0]?.root);
-          collectObjectTextures(flyingPizzaBoxMesh);
           collectObjectTextures(brawlFinaleRig.root);
           collectObjectTextures(carameloWarnRig.root);
           collectObjectTextures(dangerGroundStrip.root);
@@ -13127,10 +12994,7 @@ export const RunnerCanvas: React.FC<RunnerCanvasProps> = React.memo(({
           if (isPraia) {
             warmupTexSet.add(beachDaySkyTex);
           }
-          if (!isInferno) {
-            warmupTexSet.add(goldenHeavenSkyTex);
-            collectObjectTextures(corcovadoVista);
-          } else {
+          if (isInferno) {
             if (infernoSkyTex) warmupTexSet.add(infernoSkyTex);
             warmupTexSet.add(beachDaySkyTex);
             warmupTexSet.add(goldenHeavenSkyTex);
@@ -13141,6 +13005,9 @@ export const RunnerCanvas: React.FC<RunnerCanvasProps> = React.memo(({
             collectObjectTextures(hardcoreBeachStage?.group);
             collectObjectTextures(corcovadoVista);
             collectObjectTextures(groundFirePool[0]?.group);
+          } else if (!isBrasil) {
+            warmupTexSet.add(goldenHeavenSkyTex);
+            collectObjectTextures(corcovadoVista);
           }
 
           warmupTexQueue = Array.from(warmupTexSet);
@@ -13173,21 +13040,23 @@ export const RunnerCanvas: React.FC<RunnerCanvasProps> = React.memo(({
             hadParent: boolean;
           }> = [];
           const warmedTrafficVariants = new Set<string>();
-          for (let ti = 0; ti < trafficPool.length; ti++) {
-            const v = trafficPool[ti];
-            const isBus = v.def.kind === 'bus' || v.height >= 2.2 || v.halfLength >= 3.2;
-            const variantKey = isInferno
-              ? `${v.def.id}:${isBus || ti % 2 === 0 ? 'charred' : 'std'}`
-              : v.def.id;
-            if (!warmedTrafficVariants.has(variantKey)) {
-              warmedTrafficVariants.add(variantKey);
-              warmupTrafficRestore.push({
-                veh: v,
-                prevVis: v.root.visible,
-                hadParent: v.root.parent === scene,
-              });
-              v.root.visible = true;
-              if (!v.root.parent) scene.add(v.root);
+          if (!isBrasil) {
+            for (let ti = 0; ti < trafficPool.length; ti++) {
+              const v = trafficPool[ti];
+              const isBus = v.def.kind === 'bus' || v.height >= 2.2 || v.halfLength >= 3.2;
+              const variantKey = isInferno
+                ? `${v.def.id}:${isBus || ti % 2 === 0 ? 'charred' : 'std'}`
+                : v.def.id;
+              if (!warmedTrafficVariants.has(variantKey)) {
+                warmedTrafficVariants.add(variantKey);
+                warmupTrafficRestore.push({
+                  veh: v,
+                  prevVis: v.root.visible,
+                  hadParent: v.root.parent === scene,
+                });
+                v.root.visible = true;
+                if (!v.root.parent) scene.add(v.root);
+              }
             }
           }
 
@@ -13247,27 +13116,56 @@ export const RunnerCanvas: React.FC<RunnerCanvasProps> = React.memo(({
             });
           };
 
-          for (const warmManhole of manholePool) {
-            unhideTreeForWarmup(warmManhole.rig.root, true);
-            unhideForWarmup(warmManhole.rig.lidGroup);
-            unhideForWarmup(warmManhole.rig.geyserGroup);
-            unhideForWarmup(warmManhole.rig.exclamationGroup);
-            unhideForWarmup(warmManhole.rig.warningRing);
+          if (!isBrasil) {
+            for (const warmManhole of manholePool) {
+              unhideTreeForWarmup(warmManhole.rig.root, true);
+              unhideForWarmup(warmManhole.rig.lidGroup);
+              unhideForWarmup(warmManhole.rig.geyserGroup);
+              unhideForWarmup(warmManhole.rig.exclamationGroup);
+              unhideForWarmup(warmManhole.rig.warningRing);
+            }
+            for (const warmPizza of pizzaZonePool) {
+              unhideTreeForWarmup(warmPizza.rig.root, true);
+              unhideForWarmup(warmPizza.rig.orderBadgeMesh);
+              unhideForWarmup(warmPizza.rig.deliveredBadgeMesh);
+              unhideForWarmup(warmPizza.rig.floorZoneGroup);
+            }
+            unhideTreeForWarmup(flyingPizzaBoxMesh, true);
+            if (!isInferno) {
+              unhideTreeForWarmup(favelaVaultedClouds.mesh);
+            }
+            for (const f of favelaPairs) {
+              unhideTreeForWarmup(f.leftFavela);
+              unhideTreeForWarmup(f.rightFavela);
+            }
+            for (const s of condoSlots) unhideTreeForWarmup(s.mesh);
+            for (const p of polePairs) {
+              unhideTreeForWarmup(p.leftPole);
+              unhideTreeForWarmup(p.rightPole);
+            }
+            for (const o of orelhaoPairs) {
+              unhideTreeForWarmup(o.leftOrelhao);
+              unhideTreeForWarmup(o.rightOrelhao);
+            }
+            for (const b of billboardPairs) {
+              unhideTreeForWarmup(b.leftBillboard);
+              unhideTreeForWarmup(b.rightBillboard);
+            }
+            for (const sc of sidewalkCaramelos) unhideTreeForWarmup(sc.root);
+            for (const w of wallSegmentPool) unhideTreeForWarmup(w);
+            for (const bc of beachClusterPool) unhideTreeForWarmup(bc);
+            for (const tr of warmupTrafficRestore) {
+              tr.veh.setVehicleLod(0);
+              unhideTreeForWarmup(tr.veh.root, true);
+            }
+            unhideTreeForWarmup(horizonSkyline.group);
+            unhideTreeForWarmup(corcovadoVista);
+          } else if (brasilWorld) {
+            unhideTreeForWarmup(brasilWorld.root);
           }
-          for (const warmPizza of pizzaZonePool) {
-            unhideTreeForWarmup(warmPizza.rig.root, true);
-            unhideForWarmup(warmPizza.rig.orderBadgeMesh);
-            unhideForWarmup(warmPizza.rig.deliveredBadgeMesh);
-            unhideForWarmup(warmPizza.rig.floorZoneGroup);
-          }
-          for (const rm of redMeatPool) unhideTreeForWarmup(rm.root, true);
           for (const hp of heartPickupPool) unhideTreeForWarmup(hp.root, true);
           for (const mp of magnetPickupPool) unhideTreeForWarmup(mp.root, true);
-          unhideTreeForWarmup(flyingPizzaBoxMesh, true);
           unhideTreeForWarmup(brawlFinaleRig.root);
-          if (!isInferno) {
-            unhideTreeForWarmup(favelaVaultedClouds.mesh);
-          }
           unhideTreeForWarmup(carameloWarnRig.root);
           unhideTreeForWarmup(dangerGroundStrip.root);
           unhideTreeForWarmup(angerVeinRig, true);
@@ -13283,47 +13181,22 @@ export const RunnerCanvas: React.FC<RunnerCanvasProps> = React.memo(({
           unhideTreeForWarmup(waterSplashInstanced);
           for (const g of leftHousePool) unhideTreeForWarmup(g, true);
           for (const g of rightHousePool) unhideTreeForWarmup(g, true);
-          for (const f of favelaPairs) {
-            unhideTreeForWarmup(f.leftFavela);
-            unhideTreeForWarmup(f.rightFavela);
-          }
-          for (const s of condoSlots) unhideTreeForWarmup(s.mesh);
-          for (const p of polePairs) {
-            unhideTreeForWarmup(p.leftPole);
-            unhideTreeForWarmup(p.rightPole);
-          }
-          for (const o of orelhaoPairs) {
-            unhideTreeForWarmup(o.leftOrelhao);
-            unhideTreeForWarmup(o.rightOrelhao);
-          }
-          for (const b of billboardPairs) {
-            unhideTreeForWarmup(b.leftBillboard);
-            unhideTreeForWarmup(b.rightBillboard);
-          }
-          for (const sc of sidewalkCaramelos) unhideTreeForWarmup(sc.root);
-          for (const w of wallSegmentPool) unhideTreeForWarmup(w);
-          for (const bc of beachClusterPool) unhideTreeForWarmup(bc);
-          for (const tr of warmupTrafficRestore) {
-            tr.veh.setVehicleLod(0);
-            unhideTreeForWarmup(tr.veh.root, true);
-          }
 
           unhideTreeForWarmup(playerMotoInstance.root);
           unhideTreeForWarmup(leadCaramelo.root);
           unhideTreeForWarmup(rescueHeliRig.root);
-          unhideTreeForWarmup(horizonSkyline.group);
           if (isInferno && hardcoreBeachStage) {
             unhideTreeForWarmup(hardcoreBeachStage.group);
           }
-          unhideTreeForWarmup(corcovadoVista);
           if (warmupFireGroup) {
             unhideTreeForWarmup(warmupFireGroup, !hadFireParent);
           }
           const restoreFinaleWarmup = isInferno && hardcoreFinaleRig
             ? hardcoreFinaleRig.prepareForShaderWarmup()
             : null;
-          streetMotionInstancer.setShaderWarmup(true);
-          whiteBoneInstancer.setShaderWarmup(true);
+          if (!isBrasil) {
+            streetMotionInstancer.setShaderWarmup(true);
+          }
           cashCoinInstancer.setShaderWarmup(true);
 
           let compilePromise: Promise<unknown> | null = null;
@@ -13388,10 +13261,21 @@ export const RunnerCanvas: React.FC<RunnerCanvasProps> = React.memo(({
           }
 
           if (compilePromise) {
+            let compileSettled = false;
+            const compileSafetyId = window.setTimeout(() => {
+              if (!isDisposed && !compileSettled) {
+                compileSettled = true;
+                shadersWarmupPending = false;
+                lazyCompiledDirty = false;
+                shadersWarmedUp = true;
+              }
+            }, 1400);
             void compilePromise
               .catch(() => undefined)
               .finally(() => {
-                if (!isDisposed) {
+                window.clearTimeout(compileSafetyId);
+                if (!isDisposed && !compileSettled) {
+                  compileSettled = true;
                   shadersWarmupPending = false;
                   lazyCompiledDirty = false;
                   shadersWarmedUp = true;
@@ -13465,14 +13349,17 @@ export const RunnerCanvas: React.FC<RunnerCanvasProps> = React.memo(({
           ? Math.round(lazyRatio * 96)
           : Math.round(lazyRatio * 55 + texRatio * 44);
         onInitialLoadProgressRef.current?.(Math.max(4, Math.min(99, loadPct)));
+        const elapsedBootMs = performance.now() - startTime;
         if (
           (!hasPendingLazyScene() &&
             renderedFramesCount >= 2 &&
             playerMotoInstance !== null &&
             leadCaramelo !== null &&
-            trafficPool.length > 0 &&
+            (isBrasil || trafficPool.length > 0) &&
             (shadersWarmedUp || isSoftwareGl)) ||
-          renderedFramesCount >= 220
+          (!hasPendingLazyScene() && elapsedBootMs >= 2600) ||
+          renderedFramesCount >= 90 ||
+          elapsedBootMs >= 3800
         ) {
           hasNotifiedSceneReady = true;
           onInitialLoadProgressRef.current?.(100);
@@ -13491,6 +13378,7 @@ export const RunnerCanvas: React.FC<RunnerCanvasProps> = React.memo(({
 
     return () => {
       isDisposed = true;
+      window.clearTimeout(animalPreloadTimerId);
       if (brasilWorld) {
         brasilAmbience.stop();
         brasilWorld.dispose();
